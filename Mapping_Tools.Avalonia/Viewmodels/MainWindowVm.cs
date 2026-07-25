@@ -224,6 +224,14 @@ namespace Mapping_Tools.Viewmodels {
                 ProjectMenuItems.Add(CreateProjectMenuItem("Load project", MaterialIconKind.Folder, LoadProject));
                 ProjectMenuItems.Add(CreateProjectMenuItem("New project", MaterialIconKind.Rocket, NewProject));
             }
+
+            if (View is IHaveExtraProjectMenuItems extraItems) {
+                ProjectMenuVisible = true;
+
+                foreach (var item in extraItems.GetMenuItems()) {
+                    ProjectMenuItems.Add(item);
+                }
+            }
         }
 
         private static MenuItem CreateProjectMenuItem(string header, MaterialIconKind kind, Action action) {

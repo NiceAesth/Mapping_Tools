@@ -23,6 +23,15 @@ namespace Mapping_Tools.Classes.SystemTools {
             Patterns = new[] { "*.cfg" }
         };
 
+        private static readonly FilePickerFileType zipFileType = new("Zip files") {
+            Patterns = new[] { "*.zip" }
+        };
+
+        public static string ZipFileDialog(string initialDirectory = "") {
+            var paths = OpenFileDialog(initialDirectory, false, zipFileType);
+            return paths.Length != 0 ? paths[0] : "";
+        }
+
         private static async Task<IStorageFolder> GetFolder(string path) {
             return string.IsNullOrWhiteSpace(path) ? null : await StorageProvider.TryGetFolderFromPathAsync(path);
         }

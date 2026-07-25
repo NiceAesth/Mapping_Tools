@@ -66,6 +66,7 @@ namespace Mapping_Tools {
                 CoreDialogs.SaveProjectDialog = IOHelper.SaveProjectDialog;
                 CoreDialogs.LoadProjectDialog = IOHelper.LoadProjectDialog;
                 CoreDialogs.GetCurrentBeatmap = IOHelper.GetCurrentBeatmap;
+                CoreDialogs.ForceReloadEditor = ForceReloadEditor;
                 HttpClient = new HttpClient();
                 HttpClient.DefaultRequestHeaders.Add("user-agent", "Mapping Tools");
 
@@ -91,6 +92,16 @@ namespace Mapping_Tools {
                 Closing += Window_Closing;
             } catch (Exception ex) {
                 ex.Show();
+            }
+        }
+
+        private static void ForceReloadEditor() {
+            try {
+                if (!MTIPC.IpcClient.ReloadEditor()) {
+                    AppWindow?.QueueSnackbarMessage("This osu! build does not support reloading the editor remotely.");
+                }
+            } catch (Exception ex) {
+                Console.Error.WriteLine($"Failed to reload the editor: {ex.Message}");
             }
         }
 

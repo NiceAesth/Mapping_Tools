@@ -1,0 +1,174 @@
+<local:SingleRunMappingTool xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:Mapping_Tools.Views"
+             xmlns:graph="clr-namespace:Mapping_Tools.Components.Graph"
+             xmlns:domain="clr-namespace:Mapping_Tools.Components.Domain"
+             xmlns:assists="clr-namespace:Material.Styles.Assists;assembly=Material.Styles"
+             xmlns:controls="clr-namespace:Material.Styles.Controls;assembly=Material.Styles"
+             xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:objectVisualiser="clr-namespace:Mapping_Tools.Components.ObjectVisualiser"
+             mc:Ignorable="d"
+             d:DesignHeight="650" d:DesignWidth="760"
+             x:Class="Mapping_Tools.Views.Sliderator.SlideratorView">
+    <local:SingleRunMappingTool.Resources>
+        <domain:SliderToolsDoubleToStringConverter x:Key="SliderToolsDoubleToStringConverter"/>
+        <domain:SliderToolsTimeToStringConverter x:Key="SliderToolsTimeToStringConverter"/>
+        <domain:SliderToolsCountToStringConverter x:Key="SliderToolsCountToStringConverter"/>
+    </local:SingleRunMappingTool.Resources>
+    <Grid RowDefinitions="Auto,*,Auto">
+        <StackPanel Grid.Row="0" Orientation="Horizontal">
+            <TextBlock FontSize="32" FontWeight="Bold" Foreground="{DynamicResource MaterialPrimaryMidBrush}" Text="Sliderator"/>
+            <icons:MaterialIcon Kind="HelpCircle" Width="24" Height="24" Margin="10 0 0 4" VerticalAlignment="Bottom"
+                                Foreground="{DynamicResource MaterialSecondaryMidBrush}"
+                                ToolTip.Tip="Sliderator is a tool meant to make sliders or streams with variable velocity.&#x0a;To get started, simply import one or more sliders using the 'Import sliders' button.&#x0a;Add, remove, or edit anchors with right click and move stuff by dragging with left click.&#x0a;While dragging, hold Shift for horizontal clipping, hold Ctrl for vertical clipping, and hold Alt to disable snapping."/>
+            <icons:MaterialIcon Kind="LightningBoltCircle" Width="24" Height="24" Margin="10 0 0 4" VerticalAlignment="Bottom"
+                                Foreground="{DynamicResource MaterialPrimaryLightBrush}"
+                                ToolTip.Tip="This tool is compatible with QuickRun!"/>
+        </StackPanel>
+
+        <Grid Grid.Row="1" RowDefinitions="2*,*" ColumnDefinitions="*,*,*,90">
+            <graph:Graph Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="3" Name="Graph" MinMarkerSpacing="20"
+                         Margin="43 0 0 43" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                         MaxX="{Binding GraphBeats, Mode=TwoWay}"/>
+
+            <ScrollViewer Grid.Row="0" Grid.RowSpan="2" Grid.Column="0" Margin="0 10 10 0" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <Grid ColumnDefinitions="*,Auto,Auto">
+                        <ComboBox Grid.Column="0" ItemsSource="{Binding ImportModes}" SelectedItem="{Binding ImportModeSetting}" Margin="0 0 5 0"
+                                  HorizontalAlignment="Stretch" ToolTip.Tip="Import mode"/>
+                        <TextBox Classes="labeled" Grid.Column="1" Text="{Binding TimeCode}" IsVisible="{Binding TimeCodeBoxVisible}" Margin="5 0" Width="100"
+                                 assists:TextFieldAssist.Label="Time code"
+                                 ToolTip.Tip="Input a time code here. Example time code: 00:56:823 (1,2,1,2) - "/>
+                        <Button Grid.Column="2" Command="{Binding ImportCommand}" Margin="5 0 0 0" Content="Import sliders"
+                                VerticalAlignment="Top" ToolTip.Tip="Import sliders into the tool."/>
+                    </Grid>
+
+                    <Grid Margin="0 10 0 0" ColumnDefinitions="Auto,*">
+                        <TextBlock Grid.Column="0" VerticalAlignment="Center"
+                                   Text="{Binding LoadedHitObjectCount, Converter={StaticResource SliderToolsCountToStringConverter}}"/>
+                        <StackPanel Grid.Column="1" HorizontalAlignment="Right" Orientation="Horizontal" Spacing="5">
+                            <Button Command="{Binding MoveLeftCommand}" Padding="4" ToolTip.Tip="Go to previous slider.">
+                                <icons:MaterialIcon Kind="ChevronLeft" Width="24" Height="24"/>
+                            </Button>
+                            <Button Command="{Binding MoveRightCommand}" Padding="4" ToolTip.Tip="Go to next slider.">
+                                <icons:MaterialIcon Kind="ChevronRight" Width="24" Height="24"/>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Margin="0 10 0 0" ColumnDefinitions="*,*,*">
+                        <TextBox Classes="labeled" Grid.Column="0" Margin="0 0 10 0" assists:TextFieldAssist.Label="Beat length"
+                                 Text="{Binding GraphBeats, Converter={StaticResource SliderToolsDoubleToStringConverter}, ConverterParameter=1}"
+                                 ToolTip.Tip="Duration of the slider in beats."/>
+                        <TextBox Classes="labeled" Grid.Column="1" Margin="0 0 10 0" assists:TextFieldAssist.Label="BPM"
+                                 Text="{Binding BeatsPerMinute, Converter={StaticResource SliderToolsDoubleToStringConverter}, ConverterParameter=180}"
+                                 ToolTip.Tip="The BPM at which this slider gets played."/>
+                        <TextBox Classes="labeled" Grid.Column="2" assists:TextFieldAssist.Label="Global SV"
+                                 Text="{Binding GlobalSv, Converter={StaticResource SliderToolsDoubleToStringConverter}, ConverterParameter=1.4}"
+                                 ToolTip.Tip="The Global Slider Velocity at which this slider gets played."/>
+                    </Grid>
+
+                    <TextBox Classes="labeled" Margin="0 20 0 0" assists:TextFieldAssist.Label="Time"
+                             ToolTip.Tip="The time in the current beatmap to export the sliderated slider to."
+                             Text="{Binding ExportTime, Converter={StaticResource SliderToolsTimeToStringConverter}}"/>
+
+                    <ComboBox Margin="0 10 0 0" HorizontalAlignment="Stretch" ToolTip.Tip="Choose how you want to export sliders."
+                              ItemsSource="{Binding ExportModes}" SelectedItem="{Binding ExportModeSetting}"/>
+
+                    <RadioButton Content="Export as slider" Margin="0 10 0 0" GroupName="exportFormat"
+                                 ToolTip.Tip="Exports a normal sliderated slider."
+                                 IsChecked="{Binding ExportAsNormal}"/>
+                    <RadioButton Content="Export as stream" GroupName="exportFormat"
+                                 ToolTip.Tip="Exports an accelerating stream. This stream uses the beat snap divisor of the graph to determine the density of notes."
+                                 IsChecked="{Binding ExportAsStream}"/>
+                    <RadioButton Content="Export as invisible slider" GroupName="exportFormat"
+                                 ToolTip.Tip="Makes the slider invisible using a method by JPK314. This will also delegate SV to BPM."
+                                 IsChecked="{Binding ExportAsInvisibleSlider}"/>
+
+                    <CheckBox Name="ManualSvBox" Content="Manually choose new SV" Margin="0 10 0 5"
+                              ToolTip.Tip="Allows you to manually choose the SV for the sliderator algorithm and optimise the resulting slider."
+                              IsChecked="{Binding ManualVelocity}" IsVisible="{Binding ExportAsNormal}"/>
+                    <TextBox Classes="labeled" assists:TextFieldAssist.Label="New SV" Margin="0 0 0 5"
+                             ToolTip.Tip="The new SV for the sliderated slider. This SV influences the Sliderator algorithm. Use lower SV for less lag."
+                             IsEnabled="{Binding ManualVelocity}" IsVisible="{Binding ExportAsNormal}"
+                             Text="{Binding NewVelocity, Converter={StaticResource SliderToolsDoubleToStringConverter}, ConverterParameter=1}"/>
+                    <TextBox Classes="labeled" assists:TextFieldAssist.Label="Minimum tumour length"
+                             ToolTip.Tip="Minimum length for tumours which slow down the sliderball in the sliderated slider. Longer tumours result in less lag but a more shaky sliderball."
+                             IsVisible="{Binding ExportAsNormal}"
+                             Text="{Binding MinDendrite, Converter={StaticResource SliderToolsDoubleToStringConverter}, ConverterParameter=2}"/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0 10 0 0">
+                        <TextBlock Text="Expected segment count: "
+                                   ToolTip.Tip="This is the estimated segment count for your result. More segments means more lag, so try to optimise this value."/>
+                        <TextBlock Text="{Binding ExpectedSegments}"
+                                   ToolTip.Tip="This is the estimated segment count for your result. More segments means more lag, so try to optimise this value."/>
+                    </StackPanel>
+
+                    <CheckBox Name="DelegateSvToBpmBox" Content="Delegate SV to BPM" Margin="0 15 0 0"
+                              ToolTip.Tip="Use BPM to determine the velocity of the resulting slider instead of greenline SV. This allows you to use SV higher than 10x."
+                              IsChecked="{Binding DelegateToBpm}" IsVisible="{Binding ExportAsNormal}"/>
+                    <CheckBox Content="Remove slider ticks"
+                              ToolTip.Tip="Use a NaN greenline to remove slider ticks from the resulting slider."
+                              IsChecked="{Binding RemoveSliderTicks}" IsVisible="{Binding ExportAsNormal}"
+                              IsEnabled="{Binding DelegateToBpm}"/>
+                </StackPanel>
+            </ScrollViewer>
+
+            <controls:Card Grid.Row="1" Grid.Column="2" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"
+                           Margin="0 0 0 10" Padding="10" ToolTip.Tip="Result preview">
+                <objectVisualiser:HitObjectElement Name="GraphHitObjectElement" HitObject="{Binding VisibleHitObject}"
+                                                   Stroke="YellowGreen" Fill="DarkSlateGray" SliderBallStroke="White"
+                                                   Thickness="50"/>
+            </controls:Card>
+
+            <Grid Grid.Row="1" Grid.Column="1" Margin="10 0" RowDefinitions="Auto,Auto,Auto">
+                <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="8 0">
+                    <TextBox Classes="labeled" Grid.Column="0" Margin="0 0 8 0" HorizontalAlignment="Left"
+                             assists:TextFieldAssist.Label="SV limit" MaxWidth="140" MinWidth="100"
+                             ToolTip.Tip="Self-imposed SV limit to help you make sure the slope in the graph doesn't become greater than this speed limit."
+                             IsVisible="{Binding ExportAsNormal}"
+                             Text="{Binding VelocityLimit, Converter={StaticResource SliderToolsDoubleToStringConverter}, ConverterParameter=10}"/>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="5">
+                        <Button Padding="4" ToolTip.Tip="Scale graph to completion." Click="ScaleCompleteButton_OnClick">
+                            <icons:MaterialIcon Kind="RelativeScale" Width="24" Height="24"/>
+                        </Button>
+                        <Button Padding="4" ToolTip.Tip="Reset graph." Click="ClearButton_OnClick">
+                            <icons:MaterialIcon Kind="Rocket" Width="24" Height="24"/>
+                        </Button>
+                        <Button Padding="4" ToolTip.Tip="Toggle graph mode." Command="{Binding GraphToggleCommand}"
+                                Background="{DynamicResource MaterialSecondaryMidBrush}">
+                            <TextBlock Name="GraphToggleContentTextBlock" FontWeight="Bold" FontSize="18" Width="24" Height="24"
+                                       HorizontalAlignment="Center" TextAlignment="Center" Text="V"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <Slider Grid.Row="1" Minimum="1" Maximum="16" Value="{Binding BeatSnapDivisor}" TickFrequency="1" IsSnapToTickEnabled="True"
+                        ToolTip.Tip="Beat snap divisor." Margin="0 5 0 0"/>
+
+                <WrapPanel Grid.Row="2" HorizontalAlignment="Left" Margin="5 10 5 0">
+                    <CheckBox IsChecked="{Binding ShowRedAnchors}" Content="Show red anchors" Margin="0 0 5 0"
+                              ToolTip.Tip="Show the positions of red anchors in the graph and preview."/>
+                    <CheckBox IsChecked="{Binding ShowGraphAnchors}" Content="Show graph anchors"
+                              ToolTip.Tip="Show the positions of graph anchors in the preview."/>
+                </WrapPanel>
+            </Grid>
+
+            <Button Grid.Row="1" Grid.Column="3" Width="56" Height="56" CornerRadius="28" Margin="10"
+                    VerticalAlignment="Bottom" HorizontalAlignment="Right"
+                    IsEnabled="{Binding $parent[local:SingleRunMappingTool].CanRun}"
+                    Click="Start_Click"
+                    ToolTip.Tip="Run this tool.">
+                <icons:MaterialIcon Kind="Play" Width="36" Height="36"/>
+            </Button>
+        </Grid>
+
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,*">
+            <TextBlock Grid.Column="0" Text="Made by OliBomby, Karoo, &amp; JPK314" FontWeight="Bold" Opacity="0.58" VerticalAlignment="Bottom"/>
+            <ProgressBar Grid.Column="1" Value="{Binding $parent[local:SingleRunMappingTool].Progress}" Margin="20 0" Height="20"/>
+        </Grid>
+    </Grid>
+</local:SingleRunMappingTool>

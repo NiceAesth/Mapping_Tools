@@ -10,6 +10,7 @@ using Mapping_Tools.Classes.ToolHelpers;
 using Mapping_Tools.Views;
 using SharpHook;
 using SharpHook.Data;
+using SharpHook.Native;
 
 namespace Mapping_Tools.Classes.SystemTools {
     public class HotkeyManager : IDisposable {
@@ -29,11 +30,20 @@ namespace Mapping_Tools.Classes.SystemTools {
             SettingsManager.Settings.PropertyChanged += OnSettingsChanged;
         }
 
-        public void Start() {
-            if (disposed || hook != null || hookFailureReported)
+        public void Start(bool userInitiated = false) {
+            if (disposed || hook != null || (hookFailureReported && !userInitiated))
+                return;
+
+            if (!userInitiated && !HasAnyHotkey())
                 return;
 
             try {
+                if (OperatingSystem.IsMacOS() && !UioHook.IsAxApiEnabled(userInitiated)) {
+                    OnHookFailed(null, true);
+                    return;
+                }
+
+                hookFailureReported = false;
                 hook = new SimpleGlobalHook(GlobalHookType.Keyboard);
                 hook.KeyPressed += OnKeyPressed;
                 hook.RunAsync().ContinueWith(
@@ -41,6 +51,12 @@ namespace Mapping_Tools.Classes.SystemTools {
                     TaskContinuationOptions.OnlyOnFaulted);
             } catch (Exception ex) {
                 OnHookFailed(ex);
+            }
+        }
+
+        private bool HasAnyHotkey() {
+            lock (hotkeyLock) {
+                return ActiveHotkeys.Values.Any(ah => ah.Hotkey != null && ah.Hotkey.Key != Keys.None);
             }
         }
 
@@ -67,20 +83,21 @@ namespace Mapping_Tools.Classes.SystemTools {
             Stop();
         }
 
-        private void OnHookFailed(Exception ex) {
+        private void OnHookFailed(Exception ex, bool axApiDisabled = false) {
             if (disposed || hookFailureReported)
                 return;
 
             hookFailureReported = true;
             Stop();
 
-            Console.WriteLine($"Failed to start the global hotkey hook: {ex?.Message}");
+            Console.WriteLine($"Failed to start the global hotkey hook: {(axApiDisabled ? "macOS Accessibility API access is disabled" : ex?.Message)}");
 
-            var accessibilityIssue = OperatingSystem.IsMacOS() &&
-                                     (ex is not HookException hookException ||
-                                      hookException.Result is UioHookResult.ErrorAxApiDisabled
-                                          or UioHookResult.ErrorAxApiRevoked
-                                          or UioHookResult.ErrorCreateEventPort);
+            var accessibilityIssue = axApiDisabled ||
+                                     (OperatingSystem.IsMacOS() &&
+                                      (ex is not HookException hookException ||
+                                       hookException.Result is UioHookResult.ErrorAxApiDisabled
+                                           or UioHookResult.ErrorAxApiRevoked
+                                           or UioHookResult.ErrorCreateEventPort));
 
             var message = accessibilityIssue
                 ? "Global hotkeys are disabled. Grant Mapping Tools the Accessibility permission in System Settings > Privacy & Security > Accessibility and restart the app to use them."
@@ -156,6 +173,12 @@ namespace Mapping_Tools.Classes.SystemTools {
                 case "BetterSaveHotkey":
                     ChangeActiveHotkeyHotkey("BetterSaveHotkey", SettingsManager.Settings.BetterSaveHotkey);
                     break;
+                default:
+                    return;
+            }
+
+            if (!HookRunning && HasAnyHotkey()) {
+                Start(true);
             }
         }
 

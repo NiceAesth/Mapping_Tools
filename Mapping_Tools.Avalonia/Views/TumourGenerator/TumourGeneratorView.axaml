@@ -1,0 +1,272 @@
+<local:SingleRunMappingTool xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:Mapping_Tools.Views"
+             xmlns:graph="clr-namespace:Mapping_Tools.Components.Graph"
+             xmlns:domain="clr-namespace:Mapping_Tools.Components.Domain"
+             xmlns:assists="clr-namespace:Material.Styles.Assists;assembly=Material.Styles"
+             xmlns:controls="clr-namespace:Material.Styles.Controls;assembly=Material.Styles"
+             xmlns:objectVisualiser="clr-namespace:Mapping_Tools.Components.ObjectVisualiser"
+             xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             mc:Ignorable="d"
+             d:DesignHeight="650" d:DesignWidth="760"
+             x:Class="Mapping_Tools.Views.TumourGenerator.TumourGeneratorView">
+    <local:SingleRunMappingTool.Resources>
+        <domain:SliderToolsDoubleToStringConverter x:Key="SliderToolsDoubleToStringConverter"/>
+        <domain:SliderToolsIntToStringConverter x:Key="SliderToolsIntToStringConverter"/>
+        <domain:SliderToolsEnumEqualsConverter x:Key="SliderToolsEnumEqualsConverter"/>
+        <domain:SliderToolsBooleanOrConverter x:Key="SliderToolsBooleanOrConverter"/>
+        <domain:SliderToolsBooleanAndConverter x:Key="SliderToolsBooleanAndConverter"/>
+        <domain:GraphStateToDoubleConverter x:Key="GraphStateToDoubleConverter"/>
+        <domain:TumourGeneratorTemplateToIconConverter x:Key="TumourGeneratorTemplateToIconConverter"/>
+        <domain:TumourGeneratorNeedsParameterConverter x:Key="TumourGeneratorNeedsParameterConverter"/>
+        <domain:ObjectVisualiserCircleSizeToThicknessConverter x:Key="CircleSizeToThicknessConverter"/>
+    </local:SingleRunMappingTool.Resources>
+    <Grid RowDefinitions="*,Auto">
+        <Grid Grid.Row="0" RowDefinitions="Auto,*,Auto">
+            <StackPanel Grid.Row="0" Orientation="Horizontal">
+                <TextBlock FontSize="32" FontWeight="Bold" Foreground="{DynamicResource MaterialPrimaryMidBrush}" Text="Tumour Generator 2"/>
+                <icons:MaterialIcon Kind="HelpCircle" Width="24" Height="24" Margin="10 0 0 4" VerticalAlignment="Bottom"
+                                    Foreground="{DynamicResource MaterialSecondaryMidBrush}"
+                                    ToolTip.Tip="Tumour Generator 2 generates copious amounts of tumours on sliders.&#x0a;You can adjust the shape and size of tumours and choose where they should be placed along the path.&#x0a;You can also generate multiple layers of tumours.&#x0a;Enable the Advanced toggle and click the ... button to edit how a parameter changes over time."/>
+                <icons:MaterialIcon Kind="LightningBoltCircle" Width="24" Height="24" Margin="10 0 0 4" VerticalAlignment="Bottom"
+                                    Foreground="{DynamicResource MaterialPrimaryLightBrush}"
+                                    ToolTip.Tip="This tool is compatible with QuickRun!"/>
+            </StackPanel>
+
+            <Grid Grid.Row="1" ColumnDefinitions="240,10,*,10,*">
+                <Grid Grid.Column="0" RowDefinitions="*,Auto,Auto">
+                    <ListBox Grid.Row="0" ItemsSource="{Binding TumourLayers}"
+                             SelectionMode="Single"
+                             SelectedItem="{Binding CurrentLayer}"
+                             SelectedIndex="{Binding CurrentLayerIndex}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="Auto,Auto,*">
+                                    <CheckBox Grid.Column="0" IsChecked="{Binding IsActive}" Margin="2 0"
+                                              ToolTip.Tip="Whether this layer is active."/>
+                                    <icons:MaterialIcon Grid.Column="1" Width="24" Height="24"
+                                                        Kind="{Binding TumourTemplateEnum, Converter={StaticResource TumourGeneratorTemplateToIconConverter}}"
+                                                        Margin="5 0" VerticalAlignment="Center"/>
+                                    <TextBox Grid.Column="2" Text="{Binding Name}" TextWrapping="NoWrap" MinWidth="50" Margin="5 0"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="2" Margin="0 5">
+                        <Button ToolTip.Tip="Add a tumour layer." Command="{Binding AddCommand}" Padding="6 4">
+                            <icons:MaterialIcon Kind="Plus"/>
+                        </Button>
+                        <Button ToolTip.Tip="Remove selected tumour layer." Command="{Binding RemoveCommand}" Padding="6 4">
+                            <icons:MaterialIcon Kind="Delete"/>
+                        </Button>
+                        <Button ToolTip.Tip="Copy selected tumour layer." Command="{Binding CopyCommand}" Padding="6 4">
+                            <icons:MaterialIcon Kind="ContentCopy"/>
+                        </Button>
+                        <Button ToolTip.Tip="Move selected layer higher in the list." Command="{Binding RaiseCommand}" Padding="6 4">
+                            <icons:MaterialIcon Kind="ChevronUp"/>
+                        </Button>
+                        <Button ToolTip.Tip="Move selected layer lower in the list." Command="{Binding LowerCommand}" Padding="6 4">
+                            <icons:MaterialIcon Kind="ChevronDown"/>
+                        </Button>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2" Margin="0 0 0 10">
+                        <TextBlock Text="Tumour scale" FontWeight="Bold" Margin="0 5 0 0"/>
+                        <Slider Minimum="0" Maximum="1" TickFrequency="0.1" Value="{Binding Scale}" Margin="5 0"
+                                ToolTip.Tip="Tumour scale"/>
+                        <TextBlock Text="Circle size" FontWeight="Bold"/>
+                        <Slider Value="{Binding CircleSize}" Margin="5 0"
+                                TickPlacement="BottomRight" TickFrequency="1"
+                                Minimum="0" Maximum="10" SmallChange="0.1" LargeChange="1"
+                                ToolTip.Tip="Circle Size"/>
+                        <StackPanel Orientation="Horizontal" Margin="0 5 0 10" Spacing="10">
+                            <ToggleSwitch IsChecked="{Binding AdvancedOptions}"
+                                          ToolTip.Tip="Show advanced controls. Allows for fine control of parameters and changes over time."/>
+                            <TextBlock Text="Advanced" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <CheckBox Content="Debug construction"
+                                  IsChecked="{Binding DebugConstruction}"
+                                  ToolTip.Tip="Skip intelligent path reconstruction."/>
+                        <CheckBox Content="Only middle anchors"
+                                  IsChecked="{Binding JustMiddleAnchors}"
+                                  ToolTip.Tip="Construct path with only the middle anchors of all tumours."/>
+                        <CheckBox Name="FixSvBox" Content="Fix SV"
+                                  ToolTip.Tip="Automatically adjust SV such that the slider keeps the same duration after getting tumours."
+                                  IsChecked="{Binding FixSv}"/>
+                        <CheckBox Name="DelegateToBpmBox" Content="Delegate SV to BPM"
+                                  ToolTip.Tip="Use BPM to determine the velocity of the slider instead of greenline SV."
+                                  IsEnabled="{Binding FixSv}"
+                                  IsChecked="{Binding DelegateToBpm}"/>
+                        <CheckBox Content="Remove slider ticks"
+                                  ToolTip.Tip="Use a NaN greenline to remove slider ticks from the slider."
+                                  IsChecked="{Binding RemoveSliderTicks}">
+                            <CheckBox.IsEnabled>
+                                <MultiBinding Converter="{StaticResource SliderToolsBooleanAndConverter}">
+                                    <Binding Path="FixSv"/>
+                                    <Binding Path="DelegateToBpm"/>
+                                </MultiBinding>
+                            </CheckBox.IsEnabled>
+                        </CheckBox>
+                    </StackPanel>
+                </Grid>
+
+                <Border Grid.Column="1" Width="1" Background="{DynamicResource MaterialDividerBrush}" Margin="0 10"/>
+
+                <ScrollViewer Grid.Column="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10 0 20 0" MaxWidth="420" HorizontalAlignment="Left">
+                        <TextBlock Text="Template" FontWeight="Bold" Margin="0 10 0 0"/>
+                        <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding TumourTemplates}"
+                                  SelectedItem="{Binding CurrentLayer.TumourTemplateEnum}"
+                                  ToolTip.Tip="Tumour template. Determines the shape of the tumour."/>
+
+                        <TextBlock Text="Scale" FontWeight="Bold" Margin="0 10 0 0"/>
+                        <graph:ValueOrGraphControl GraphState="{Binding CurrentLayer.TumourScale, Mode=TwoWay}"
+                                                   ToolTip.Tip="The scale of the tumour determines how far the tumour protrudes from the slider."
+                                                   IsVisible="{Binding AdvancedOptions}"/>
+                        <Slider Value="{Binding CurrentLayer.TumourScale, Converter={StaticResource GraphStateToDoubleConverter}, Mode=TwoWay}"
+                                Minimum="0" Maximum="500"
+                                ToolTip.Tip="The scale of the tumour determines how far the tumour protrudes from the slider."/>
+
+                        <TextBlock Text="Length" FontWeight="Bold" Margin="0 10 0 0"/>
+                        <graph:ValueOrGraphControl GraphState="{Binding CurrentLayer.TumourLength, Mode=TwoWay}"
+                                                   ToolTip.Tip="The length of the tumour determines how much length the tumour takes up on the slider."
+                                                   IsVisible="{Binding AdvancedOptions}"/>
+                        <Slider Value="{Binding CurrentLayer.TumourLength, Converter={StaticResource GraphStateToDoubleConverter}, Mode=TwoWay}"
+                                Minimum="0" Maximum="500"
+                                ToolTip.Tip="The length of the tumour determines how much length the tumour takes up on the slider."/>
+
+                        <TextBlock Text="Angle" FontWeight="Bold" Margin="0 10 0 0"/>
+                        <graph:ValueOrGraphControl GraphState="{Binding CurrentLayer.TumourRotation, Mode=TwoWay}"
+                                                   ToolTip.Tip="The angle of the tumour determines which way the tumour points in relation to the slider."
+                                                   IsVisible="{Binding AdvancedOptions}"/>
+                        <Slider Value="{Binding CurrentLayer.TumourRotation, Converter={StaticResource GraphStateToDoubleConverter}, Mode=TwoWay}"
+                                Minimum="0" Maximum="360"
+                                ToolTip.Tip="The angle of the tumour determines which way the tumour points in relation to the slider."/>
+
+                        <TextBlock Text="Parameter" FontWeight="Bold" Margin="0 10 0 0"
+                                   IsVisible="{Binding CurrentLayer.TumourTemplate, Converter={StaticResource TumourGeneratorNeedsParameterConverter}}"/>
+                        <graph:ValueOrGraphControl GraphState="{Binding CurrentLayer.TumourParameter, Mode=TwoWay}"
+                                                   ToolTip.Tip="The special parameter of this tumour template. This parameter changes the shape of the tumour in some way.">
+                            <graph:ValueOrGraphControl.IsVisible>
+                                <MultiBinding Converter="{StaticResource SliderToolsBooleanOrConverter}">
+                                    <Binding Path="AdvancedOptions"/>
+                                    <Binding Path="CurrentLayer.TumourTemplate" Converter="{StaticResource TumourGeneratorNeedsParameterConverter}"/>
+                                </MultiBinding>
+                            </graph:ValueOrGraphControl.IsVisible>
+                        </graph:ValueOrGraphControl>
+                        <Slider Value="{Binding CurrentLayer.TumourParameter, Converter={StaticResource GraphStateToDoubleConverter}, Mode=TwoWay}"
+                                Minimum="0" Maximum="500"
+                                ToolTip.Tip="The special parameter of this tumour template. This parameter changes the shape of the tumour in some way."
+                                IsVisible="{Binding CurrentLayer.TumourTemplate, Converter={StaticResource TumourGeneratorNeedsParameterConverter}}"/>
+
+                        <TextBlock Text="Wrapping" FontWeight="Bold" Margin="0 10 0 0"/>
+                        <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding WrappingModes}"
+                                  SelectedItem="{Binding CurrentLayer.WrappingMode}"
+                                  ToolTip.Tip="The wrapping mode controls how the tumour wraps around the shape of the slider."/>
+
+                        <TextBlock Text="Sidedness" FontWeight="Bold" Margin="0 10 0 0"/>
+                        <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding TumourSides}"
+                                  SelectedItem="{Binding CurrentLayer.TumourSidedness}"
+                                  ToolTip.Tip="Tumour sidedness. Determines on which side of the slider to place the tumours."/>
+                        <Grid ColumnDefinitions="*,Auto"
+                              IsVisible="{Binding CurrentLayer.TumourSidedness, Converter={StaticResource SliderToolsEnumEqualsConverter}, ConverterParameter=Random}">
+                            <TextBox Classes="labeled" Grid.Column="0" assists:TextFieldAssist.Label="Random seed"
+                                     Text="{Binding CurrentLayer.RandomSeed, Converter={StaticResource SliderToolsIntToStringConverter}, ConverterParameter=0}"
+                                     ToolTip.Tip="The random seed which determines the sequence of tumour sidedness for this layer."/>
+                            <Button Grid.Column="1" Margin="5 0 0 0" VerticalAlignment="Bottom"
+                                    ToolTip.Tip="Randomize the random seed." Command="{Binding CurrentLayer.RandomizeRandomSeedCommand}">
+                                <icons:MaterialIcon Kind="DiceMultiple" Width="24" Height="24"/>
+                            </Button>
+                        </Grid>
+
+                        <TextBlock Text="Distance" FontWeight="Bold" Margin="0 10 0 0"/>
+                        <graph:ValueOrGraphControl GraphState="{Binding CurrentLayer.TumourDistance, Mode=TwoWay}"
+                                                   ToolTip.Tip="The tumour distance determines the distance between the centre of each tumour."
+                                                   IsVisible="{Binding AdvancedOptions}"/>
+                        <Slider Value="{Binding CurrentLayer.TumourDistance, Converter={StaticResource GraphStateToDoubleConverter}, Mode=TwoWay}"
+                                Minimum="5" Maximum="500"
+                                ToolTip.Tip="The tumour distance determines the distance between the centre of each tumour."/>
+
+                        <TextBlock Text="Count" FontWeight="Bold" Margin="0 10 0 0"/>
+                        <TextBox Classes="labeled" assists:TextFieldAssist.Label="Count"
+                                 Text="{Binding CurrentLayer.TumourCount, Converter={StaticResource SliderToolsIntToStringConverter}, ConverterParameter=0}"
+                                 ToolTip.Tip="The number of tumours to place on the slider. If 0 this count will be automatically determined using the distance and slider length."
+                                 IsVisible="{Binding AdvancedOptions}"/>
+                        <Slider Value="{Binding CurrentLayer.TumourCount}"
+                                Minimum="0" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True"
+                                ToolTip.Tip="The number of tumours to place on the slider. If 0 this count will be automatically determined using the distance and slider length."/>
+
+                        <TextBlock Text="Start" FontWeight="Bold" Margin="0 10 0 0"/>
+                        <TextBox Classes="labeled" assists:TextFieldAssist.Label="Start"
+                                 Text="{Binding CurrentLayer.TumourStart, Converter={StaticResource SliderToolsDoubleToStringConverter}, ConverterParameter=0}"
+                                 ToolTip.Tip="The progression along the slider where to start the placement of tumours. 0 is the slider head, 1 is the slider end. If 'Absolute range' is checked, then this distance is expressed in osu! pixels."
+                                 IsVisible="{Binding AdvancedOptions}"/>
+                        <Slider Minimum="{Binding TumourStartSliderMin}" Maximum="{Binding TumourRangeSliderMax}" Value="{Binding CurrentLayer.TumourStart}"
+                                SmallChange="{Binding TumourRangeSliderSmallChange}"
+                                ToolTip.Tip="The progression along the slider where to start the placement of tumours."/>
+
+                        <TextBlock Text="End" FontWeight="Bold" Margin="0 10 0 0"/>
+                        <TextBox Classes="labeled" assists:TextFieldAssist.Label="End"
+                                 Text="{Binding CurrentLayer.TumourEnd, Converter={StaticResource SliderToolsDoubleToStringConverter}, ConverterParameter=1}"
+                                 ToolTip.Tip="The progression along the slider where to end the placement of tumours. 0 is the slider head, 1 is the slider end. If 'Absolute range' is checked, then this distance is expressed in osu! pixels."
+                                 IsVisible="{Binding AdvancedOptions}"/>
+                        <Slider Minimum="0" Maximum="{Binding TumourRangeSliderMax}" Value="{Binding CurrentLayer.TumourEnd}"
+                                SmallChange="{Binding TumourRangeSliderSmallChange}"
+                                ToolTip.Tip="The progression along the slider where to end the placement of tumours."/>
+
+                        <CheckBox IsChecked="{Binding CurrentLayer.UseAbsoluteRange}" Margin="0 10 0 0"
+                                  Content="Absolute range"
+                                  ToolTip.Tip="Enable this to change the meaning of the Scale, Length, Distance, Start, and End fields to mean length in osu! pixels instead of length relative to the length of the slider."/>
+                        <CheckBox IsChecked="{Binding CurrentLayer.Recalculate}" Margin="0 5 0 0"
+                                  Content="Recalculate"
+                                  ToolTip.Tip="Whether to recalculate the distances and angles of the slider before applying this layer."/>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Border Grid.Column="3" Width="1" Background="{DynamicResource MaterialDividerBrush}" Margin="0 10"/>
+
+                <Panel Grid.Column="4" Margin="10 0 0 0">
+                    <controls:Card VerticalAlignment="Stretch" HorizontalAlignment="Stretch" Padding="10"
+                                   ToolTip.Tip="Result preview">
+                        <objectVisualiser:HitObjectElement Name="GraphHitObjectElement" HitObject="{Binding TumouredPreviewHitObject}"
+                                                           Stroke="YellowGreen" Fill="DarkSlateGray" SliderBallStroke="White"
+                                                           ShowAnchors="True" AnchorSize="6"
+                                                           Thickness="{Binding CircleSize, Converter={StaticResource CircleSizeToThicknessConverter}}"/>
+                    </controls:Card>
+                    <ProgressBar IsIndeterminate="True" Height="6" VerticalAlignment="Top" Margin="10"
+                                 IsVisible="{Binding IsProcessingPreview, FallbackValue=False}"/>
+                </Panel>
+            </Grid>
+
+            <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+                <Grid Grid.Column="0" Margin="0 10 10 0" ColumnDefinitions="*,Auto,Auto">
+                    <ComboBox Name="SelectionModeBox" Grid.Column="0" ItemsSource="{Binding ImportModes}" SelectedItem="{Binding ImportModeSetting}"
+                              Margin="0 0 5 0" VerticalAlignment="Top" HorizontalAlignment="Stretch"
+                              ToolTip.Tip="Slider selection mode. Choose which sliders should be targeted by Tumour Generator 2."/>
+                    <TextBox Classes="labeled" Grid.Column="1" Text="{Binding TimeCode}" IsVisible="{Binding TimeCodeBoxVisible}"
+                             Margin="5 0" Width="100" VerticalAlignment="Top"
+                             assists:TextFieldAssist.Label="Time code"
+                             ToolTip.Tip="Input a time code here. Example time code: 00:56:823 (1) - "/>
+                    <Button Grid.Column="2" Command="{Binding ImportCommand}" Margin="5 0 0 0" Content="Preview slider"
+                            HorizontalAlignment="Right" VerticalAlignment="Top"
+                            ToolTip.Tip="Import the selected slider into the tool."/>
+                </Grid>
+
+                <Button Grid.Column="1" Width="56" Height="56" CornerRadius="28" Margin="10"
+                        VerticalAlignment="Bottom" HorizontalAlignment="Right"
+                        IsEnabled="{Binding $parent[local:SingleRunMappingTool].CanRun}"
+                        Click="Start_Click"
+                        ToolTip.Tip="Generate copious amounts of tumours.">
+                    <icons:MaterialIcon Kind="Play" Width="36" Height="36"/>
+                </Button>
+            </Grid>
+        </Grid>
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+            <TextBlock Grid.Column="0" Text="Made by OliBomby" FontWeight="Bold" Opacity="0.58" VerticalAlignment="Bottom"/>
+            <ProgressBar Grid.Column="1" Value="{Binding $parent[local:SingleRunMappingTool].Progress}" Margin="20 0" Height="20"/>
+        </Grid>
+    </Grid>
+</local:SingleRunMappingTool>

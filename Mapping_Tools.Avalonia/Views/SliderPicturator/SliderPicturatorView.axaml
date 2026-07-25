@@ -1,0 +1,182 @@
+<local:SingleRunMappingTool xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:Mapping_Tools.Views"
+             xmlns:domain="clr-namespace:Mapping_Tools.Components.Domain"
+             xmlns:assists="clr-namespace:Material.Styles.Assists;assembly=Material.Styles"
+             xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             mc:Ignorable="d"
+             d:DesignHeight="650" d:DesignWidth="760"
+             x:Class="Mapping_Tools.Views.SliderPicturator.SliderPicturatorView">
+    <local:SingleRunMappingTool.Resources>
+        <domain:SliderToolsDoubleToStringConverter x:Key="DoubleToStringConverter"/>
+        <domain:SliderToolsTimeToStringConverter x:Key="TimeToStringConverter"/>
+        <domain:ColourToAvaloniaColorConverter x:Key="ColourToAvaloniaColorConverter"/>
+        <domain:SliderPicturatorColourToBrushConverter x:Key="ColourToBrushConverter"/>
+        <domain:SliderPicturatorColourToHexConverter x:Key="ColourToHexConverter"/>
+    </local:SingleRunMappingTool.Resources>
+    <Grid RowDefinitions="*,Auto">
+        <Grid Grid.Row="0">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock FontSize="32" FontWeight="Bold" Foreground="{DynamicResource MaterialPrimaryMidBrush}" Text="Slider Picturator"/>
+                    <icons:MaterialIcon Kind="HelpCircle" Width="24" Height="24" Margin="10 0 0 4" VerticalAlignment="Bottom"
+                                        Foreground="{DynamicResource MaterialSecondaryMidBrush}"
+                                        ToolTip.Tip="Import an image and this program will distort a slider into it!&#x0a;To get started click the Browse button to select an image, then play with the colors and options until it looks right.&#x0a;Click the run button to export the slider picture at the specified time and position."/>
+                    <icons:MaterialIcon Kind="LightningBoltCircle" Width="24" Height="24" Margin="10 0 0 4" VerticalAlignment="Bottom"
+                                        Foreground="{DynamicResource MaterialPrimaryLightBrush}"
+                                        ToolTip.Tip="This tool is compatible with QuickRun!"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0 20 0 0" HorizontalAlignment="Left" Spacing="10">
+                    <TextBlock Text="Current file:" VerticalAlignment="Center" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding PictureFile}" VerticalAlignment="Center" Width="400" TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding PictureFile}"/>
+                    <Button Content="Browse" Command="{Binding UploadFileCommand}"
+                            ToolTip.Tip="Select the image to convert into a slider."/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0 20 0 0" Spacing="20">
+                    <StackPanel Width="350" HorizontalAlignment="Left">
+                        <ComboBox Name="SelectionViewportBox" Width="258" HorizontalAlignment="Left"
+                                  ItemsSource="{Binding ViewportSizes}" SelectedItem="{Binding ViewportSize}"
+                                  ToolTip.Tip="GPU max viewport size. It's difficult to know which to pick. Try one and see if it works. If not, try the other."/>
+
+                        <Grid Margin="0 15 0 0" ColumnDefinitions="*,5,*,5,*">
+                            <TextBox Classes="labeled" Grid.Column="0" assists:TextFieldAssist.Label="Time"
+                                     Text="{Binding TimeCode, Converter={StaticResource TimeToStringConverter}, ConverterParameter=0}"
+                                     ToolTip.Tip="Input the number of ms into the map that the slider should appear."/>
+                            <TextBox Classes="labeled" Grid.Column="2" assists:TextFieldAssist.Label="Duration"
+                                     Text="{Binding Duration, Converter={StaticResource DoubleToStringConverter}, ConverterParameter=1}"
+                                     ToolTip.Tip="Input the number of ms for which the slider should appear."/>
+                            <TextBox Classes="labeled" Grid.Column="4" assists:TextFieldAssist.Label="Y Resolution"
+                                     Text="{Binding YResolution, Converter={StaticResource DoubleToStringConverter}, ConverterParameter=1080}"
+                                     ToolTip.Tip="The height of the resolution of your osu! window."/>
+                        </Grid>
+
+                        <Grid Margin="0 15 0 0" ColumnDefinitions="*,5,*,5,*">
+                            <TextBlock Grid.Column="0" Text="Slider pos" VerticalAlignment="Center"/>
+                            <TextBox Classes="labeled" Grid.Column="2" assists:TextFieldAssist.Label="X Position"
+                                     Text="{Binding SliderStartX, Converter={StaticResource DoubleToStringConverter}, ConverterParameter=256}"
+                                     ToolTip.Tip="The x coordinate (in osupx) you want your slider head to appear on."/>
+                            <TextBox Classes="labeled" Grid.Column="4" assists:TextFieldAssist.Label="Y Position"
+                                     Text="{Binding SliderStartY, Converter={StaticResource DoubleToStringConverter}, ConverterParameter=192}"
+                                     ToolTip.Tip="The y coordinate (in osupx) you want your slider head to appear on."/>
+                        </Grid>
+
+                        <Grid Margin="0 15 0 0" ColumnDefinitions="*,5,*,5,*">
+                            <TextBlock Grid.Column="0" Text="Image pos" VerticalAlignment="Center"/>
+                            <TextBox Classes="labeled" Grid.Column="2" assists:TextFieldAssist.Label="X Position"
+                                     Text="{Binding ImageStartX, Converter={StaticResource DoubleToStringConverter}, ConverterParameter=0}"
+                                     ToolTip.Tip="The x coordinate (in osupx) you want for the top left pixel of your image."/>
+                            <TextBox Classes="labeled" Grid.Column="4" assists:TextFieldAssist.Label="Y Position"
+                                     Text="{Binding ImageStartY, Converter={StaticResource DoubleToStringConverter}, ConverterParameter=0}"
+                                     ToolTip.Tip="The y coordinate (in osupx) you want for the top left pixel of your image."/>
+                        </Grid>
+
+                        <CheckBox Margin="0 20 0 0" Content="Use map combo colors" IsChecked="{Binding UseMapComboColors}"
+                                  ToolTip.Tip="Pick slider track base color using the map's custom combo colors, or the override if defined in the map's .osu file."/>
+
+                        <Grid Margin="0 5 0 0" ColumnDefinitions="90,*" RowDefinitions="Auto,Auto">
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Track color:" VerticalAlignment="Center"/>
+                            <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="10" IsVisible="{Binding ShouldShowCcPicker}">
+                                <ComboBox Name="SelectionComboColorBox" Width="160" VerticalAlignment="Center"
+                                          ItemsSource="{Binding AvailableColors}" SelectedItem="{Binding ComboColor}"
+                                          ToolTip.Tip="Pick the combo color to be used in the picture.">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <Ellipse Width="18" Height="18" VerticalAlignment="Center" Fill="{Binding Converter={StaticResource ColourToBrushConverter}}"/>
+                                                <TextBlock VerticalAlignment="Center" Text="{Binding Converter={StaticResource ColourToHexConverter}}"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                                <Ellipse Width="30" Height="30" VerticalAlignment="Center" Fill="{Binding PickedComboColor, Converter={StaticResource ColourToBrushConverter}}"/>
+                            </StackPanel>
+                            <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="10" IsVisible="{Binding ShouldShowPalette}">
+                                <Button Padding="0" Width="35" Height="35" CornerRadius="18" Background="Transparent"
+                                        ToolTip.Tip="Pick the slider track color to be used in the picture.">
+                                    <Button.Flyout>
+                                        <Flyout>
+                                            <ColorView Color="{Binding TrackColorPickerColor, Mode=TwoWay, Converter={StaticResource ColourToAvaloniaColorConverter}}"
+                                                       IsAlphaEnabled="False" IsAlphaVisible="False"/>
+                                        </Flyout>
+                                    </Button.Flyout>
+                                    <Ellipse Width="35" Height="35" Fill="{Binding TrackColorPickerColor, Converter={StaticResource ColourToBrushConverter}}"/>
+                                </Button>
+                                <TextBlock VerticalAlignment="Center" Text="{Binding TrackColorPickerColor, Converter={StaticResource ColourToHexConverter}}"/>
+                            </StackPanel>
+
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="Border color:" VerticalAlignment="Center"/>
+                            <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="10">
+                                <Button Padding="0" Width="35" Height="35" CornerRadius="18" Background="Transparent"
+                                        ToolTip.Tip="Pick the slider border color to be used in the picture.">
+                                    <Button.Flyout>
+                                        <Flyout>
+                                            <ColorView Color="{Binding BorderColor, Mode=TwoWay, Converter={StaticResource ColourToAvaloniaColorConverter}}"
+                                                       IsAlphaEnabled="False" IsAlphaVisible="False"/>
+                                        </Flyout>
+                                    </Button.Flyout>
+                                    <Ellipse Width="35" Height="35" Fill="{Binding BorderColor, Converter={StaticResource ColourToBrushConverter}}"/>
+                                </Button>
+                                <TextBlock VerticalAlignment="Center" Text="{Binding BorderColor, Converter={StaticResource ColourToHexConverter}}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <CheckBox Name="BlackOnBox" Margin="0 15 0 0" Content="Use transparent black" IsChecked="{Binding BlackOn}"
+                                  ToolTip.Tip="Use transparent black if black is the color closest to the pixel color."/>
+                        <CheckBox Name="BorderOnBox" Content="Use border color" IsChecked="{Binding BorderOn}"
+                                  ToolTip.Tip="Use the slider border color if it is the color closest to the pixel color."/>
+                        <CheckBox Name="RedOnBox" Content="Use image R" IsChecked="{Binding RedOn}"
+                                  ToolTip.Tip="Use the image's Red channel when determining closest pixel color."/>
+                        <CheckBox Name="GreenOnBox" Content="Use image G" IsChecked="{Binding GreenOn}"
+                                  ToolTip.Tip="Use the image's Green channel when determining closest pixel color."/>
+                        <CheckBox Name="BlueOnBox" Content="Use image B" IsChecked="{Binding BlueOn}"
+                                  ToolTip.Tip="Use the image's Blue channel when determining closest pixel color."/>
+                        <CheckBox Name="AlphaOnBox" Content="Use image A" IsChecked="{Binding AlphaOn}"
+                                  ToolTip.Tip="Use the image's Alpha channel when determining closest pixel color."/>
+                        <CheckBox Content="Set beatmap colors" IsChecked="{Binding SetBeatmapColors}"
+                                  ToolTip.Tip="Whether to set the beatmap's slider track and border color to the specified colors."/>
+
+                        <TextBlock Margin="0 15 0 0" Text="Image quality"/>
+                        <Slider Value="{Binding Quality}" Margin="0 0 15 0"
+                                TickPlacement="BottomRight" TickFrequency="10" IsSnapToTickEnabled="False"
+                                Minimum="1" Maximum="101" SmallChange="1" LargeChange="10"
+                                ToolTip.Tip="Image quality. Higher values use more distinct shades of the slider gradient."/>
+
+                        <TextBlock Text="{Binding SegmentCount, StringFormat='Segment count: {0}'}" Margin="0 5"
+                                   ToolTip.Tip="The approximate number of slider segments required for this picture. Lower is better."/>
+
+                        <StackPanel Orientation="Horizontal" Spacing="10" Margin="0 5 0 0">
+                            <Button Command="{Binding RemoveCommand}" Content="Remove slider"
+                                    ToolTip.Tip="Remove the slider being used for its sliderball path."/>
+                            <Button Command="{Binding ImportCommand}" Content="Import slider"
+                                    ToolTip.Tip="Import a slider for its sliderball path. This imports the slider you have selected in the editor."/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Width="440" VerticalAlignment="Top">
+                        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsProcessingPreview}" Margin="0 0 0 5"/>
+                        <Image Name="ImageViewer" Source="{Binding BmImage}" Stretch="Uniform"
+                               RenderOptions.BitmapInterpolationMode="None"
+                               ToolTip.Tip="Preview of the picture as it will look in-game."/>
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+
+            <Button Width="56" Height="56" CornerRadius="28" Margin="10"
+                    VerticalAlignment="Bottom" HorizontalAlignment="Right"
+                    IsEnabled="{Binding $parent[local:SingleRunMappingTool].CanRun}"
+                    Click="Start_Click"
+                    ToolTip.Tip="Run this tool.">
+                <icons:MaterialIcon Kind="Play" Width="36" Height="36"/>
+            </Button>
+        </Grid>
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+            <TextBlock Grid.Column="0" Text="Made by JPK314" FontWeight="Bold" Opacity="0.58" VerticalAlignment="Bottom"/>
+            <ProgressBar Grid.Column="1" Value="{Binding $parent[local:SingleRunMappingTool].Progress}" Margin="20 0" Height="20"/>
+        </Grid>
+    </Grid>
+</local:SingleRunMappingTool>

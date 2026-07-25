@@ -46,7 +46,21 @@ namespace Mapping_Tools.Classes.ToolHelpers {
         /// </summary>
         /// <returns></returns>
         public static bool IsEditorOpen(System.Diagnostics.Process process) {
-            return process.MainWindowTitle.EndsWith(@".osu");
+            if (process != null && !string.IsNullOrEmpty(process.MainWindowTitle)) {
+                return process.MainWindowTitle.EndsWith(@".osu");
+            }
+
+            return IsEditorOpenRemote();
+        }
+
+        private static bool IsEditorOpenRemote() {
+            try {
+                var reader = GetEditorReader();
+                reader.SetProcess();
+                return !reader.EditorNeedsReload();
+            } catch (Exception) {
+                return false;
+            }
         }
 
         /// <summary>

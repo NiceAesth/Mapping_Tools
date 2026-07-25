@@ -109,13 +109,31 @@ jobs:
             **/mapping_tools_installer_x64.exe
 
   build-avalonia:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+            vpk_platform: win
+          - os: ubuntu-latest
+            rid: linux-x64
+            vpk_platform: linux
+          - os: macos-latest
+            rid: osx-arm64
+            vpk_platform: osx
+          - os: macos-13
+            rid: osx-x64
+            vpk_platform: osx
+
+    runs-on: ${{ matrix.os }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Determine version from tag
+        shell: bash
         run: |
           version="${GITHUB_REF_NAME#v}"
           echo "VERSION=$version" >> "$GITHUB_ENV"
@@ -131,31 +149,50 @@ jobs:
         with:
           path: |
             ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-avalonia-${{ hashFiles('**/*.csproj', '**/packages.lock.json') }}
+          key: ${{ runner.os }}-nuget-avalonia-${{ hashFiles('**/*.csproj') }}
           restore-keys: |
             ${{ runner.os }}-nuget-avalonia-
 
-      - name: Publish cross-platform builds
-        run: |
-          for rid in win-x64 linux-x64 osx-x64 osx-arm64; do
-            dotnet publish Mapping_Tools.Avalonia -c Release -r "$rid" --self-contained true \
-              -p:AssemblyVersion="${VERSION}" -p:FileVersion="${VERSION}" \
-              -o "publish/avalonia-$rid"
-          done
+      - name: Install Velopack CLI
+        shell: bash
+        run: dotnet tool install -g vpk
 
-      - name: Zip cross-platform builds
+      - name: Publish
+        shell: bash
         run: |
-          cd publish
-          for rid in win-x64 linux-x64 osx-x64 osx-arm64; do
-            (cd "avalonia-$rid" && zip -qr "../mapping_tools_avalonia_$rid.zip" .)
-          done
+          dotnet publish Mapping_Tools.Avalonia -c Release -r "${{ matrix.rid }}" --self-contained true \
+            -p:AssemblyVersion="${VERSION}" -p:FileVersion="${VERSION}" \
+            -o "publish/${{ matrix.rid }}"
+
+      - name: Pack portable zip
+        shell: bash
+        run: |
+          mkdir -p artifacts
+          cd "publish/${{ matrix.rid }}"
+          if [ "${{ matrix.vpk_platform }}" = "win" ]; then
+            7z a -tzip "../../artifacts/mapping_tools_avalonia_${{ matrix.rid }}.zip" .
+          else
+            zip -qr "../../artifacts/mapping_tools_avalonia_${{ matrix.rid }}.zip" .
+          fi
+
+      - name: Build Velopack release
+        shell: bash
+        run: |
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          vpk [${{ matrix.vpk_platform }}] pack \
+            -u MappingToolsAvalonia \
+            --packTitle "Mapping Tools" \
+            --packAuthors "OliBomby" \
+            -v "${VERSION}" \
+            -o "releases/${{ matrix.rid }}" \
+            -p "publish/${{ matrix.rid }}" \
+            -e "Mapping_Tools.Avalonia${{ matrix.vpk_platform == 'win' && '.exe' || '' }}" \
+            -c "${{ matrix.rid }}"
 
       - name: Upload to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
           files: |
-            publish/mapping_tools_avalonia_win-x64.zip
-            publish/mapping_tools_avalonia_linux-x64.zip
-            publish/mapping_tools_avalonia_osx-x64.zip
-            publish/mapping_tools_avalonia_osx-arm64.zip
+            artifacts/*.zip
+            releases/${{ matrix.rid }}/*

@@ -1,0 +1,66 @@
+<local:SingleRunMappingTool xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:Mapping_Tools.Views"
+             xmlns:domain="clr-namespace:Mapping_Tools.Components.Domain"
+             xmlns:assists="clr-namespace:Material.Styles.Assists;assembly=Material.Styles"
+             xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             mc:Ignorable="d"
+             d:DesignHeight="650" d:DesignWidth="760"
+             x:Class="Mapping_Tools.Views.SliderMerger.SliderMergerView">
+    <local:SingleRunMappingTool.Resources>
+        <domain:SliderToolsDoubleToStringConverter x:Key="SliderToolsDoubleToStringConverter"/>
+    </local:SingleRunMappingTool.Resources>
+    <Grid RowDefinitions="*,Auto">
+        <Grid Grid.Row="0">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock FontSize="32" FontWeight="Bold" Foreground="{DynamicResource MaterialPrimaryMidBrush}" Text="Slider Merger"/>
+                    <icons:MaterialIcon Kind="HelpCircle" Width="24" Height="24" Margin="10 0 0 4" VerticalAlignment="Bottom"
+                                        Foreground="{DynamicResource MaterialSecondaryMidBrush}"
+                                        ToolTip.Tip="Merge 2 or more sliders into one big slider. The pixel length of the resulting slider is the sum of the pixel lengths of the sliders that made it up.&#x0a;This program will automatically convert any type of slider into a Beziér slider for the purpose of merging.&#x0a;In order for 2 sliders to merge, place the second slider on top of the last anchor of the first slider."/>
+                    <icons:MaterialIcon Kind="LightningBoltCircle" Width="24" Height="24" Margin="10 0 0 4" VerticalAlignment="Bottom"
+                                        Foreground="{DynamicResource MaterialPrimaryLightBrush}"
+                                        ToolTip.Tip="This tool is compatible with QuickRun!"/>
+                </StackPanel>
+
+                <TextBox Classes="labeled" Width="258" HorizontalAlignment="Left" Margin="0 20 0 0"
+                         assists:TextFieldAssist.Label="Merge connection leniency"
+                         Text="{Binding Leniency, Converter={StaticResource SliderToolsDoubleToStringConverter}, ConverterParameter=256}"
+                         ToolTip.Tip="The maximum distance in osu! pixels between two merging hit objects."/>
+
+                <StackPanel Orientation="Horizontal" Margin="0 26 0 0" HorizontalAlignment="Left" Spacing="15">
+                    <ComboBox Name="SelectionModeBox" Width="258"
+                              ItemsSource="{Binding ImportModes}" SelectedItem="{Binding ImportModeSetting}"
+                              ToolTip.Tip="Choose how to select hit objects to merge. Slider Merger will not always merge all the specified objects, because the distance between every pair of objects must still be within the connection distance leniency."/>
+                    <TextBox Classes="labeled" Width="258" Text="{Binding TimeCode}" IsVisible="{Binding TimeCodeBoxVisible}"
+                             assists:TextFieldAssist.Label="Time code"
+                             ToolTip.Tip="Input a time code here. Example time code: 00:56:823 (1,2,1,2) - "/>
+                </StackPanel>
+
+                <ComboBox Margin="0 26 0 0" Width="258" HorizontalAlignment="Left"
+                          ItemsSource="{Binding ConnectionModes}" SelectedItem="{Binding ConnectionModeSetting}"
+                          ToolTip.Tip="Choose what to do with space gaps between hit objects that want to merge."/>
+
+                <CheckBox Margin="0 26 0 0" Content="Merge on slider end" IsChecked="{Binding MergeOnSliderEnd}"
+                          ToolTip.Tip="Merge on the slider end instead of the last anchor of the slider."/>
+
+                <CheckBox Margin="0 5 0 0" Content="Use linear curve type on fully linear merge" IsChecked="{Binding LinearOnLinear}"
+                          ToolTip.Tip="This option will make Slider Merger, if possible, use linear curve type and no red anchors for the resulting slider."/>
+            </StackPanel>
+
+            <Button Width="56" Height="56" CornerRadius="28" Margin="10"
+                    VerticalAlignment="Bottom" HorizontalAlignment="Right"
+                    IsEnabled="{Binding $parent[local:SingleRunMappingTool].CanRun}"
+                    Click="Start_Click"
+                    ToolTip.Tip="Run this tool.">
+                <icons:MaterialIcon Kind="Play" Width="36" Height="36"/>
+            </Button>
+        </Grid>
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+            <TextBlock Grid.Column="0" Text="Made by OliBomby" FontWeight="Bold" Opacity="0.58" VerticalAlignment="Bottom"/>
+            <ProgressBar Grid.Column="1" Value="{Binding $parent[local:SingleRunMappingTool].Progress}" Margin="20 0" Height="20"/>
+        </Grid>
+    </Grid>
+</local:SingleRunMappingTool>

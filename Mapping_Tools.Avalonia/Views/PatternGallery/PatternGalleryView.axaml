@@ -1,0 +1,260 @@
+<local:SingleRunMappingTool xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:Mapping_Tools.Views"
+             xmlns:domain="clr-namespace:Mapping_Tools.Components.Domain"
+             xmlns:assists="clr-namespace:Material.Styles.Assists;assembly=Material.Styles"
+             xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:objectVisualiser="clr-namespace:Mapping_Tools.Components.ObjectVisualiser"
+             mc:Ignorable="d"
+             d:DesignHeight="700" d:DesignWidth="900"
+             x:Class="Mapping_Tools.Views.PatternGallery.PatternGalleryView">
+    <local:SingleRunMappingTool.Resources>
+        <domain:PatternGalleryDoubleToStringConverter x:Key="D2SConverter"/>
+        <domain:PatternGalleryTimeToStringConverter x:Key="T2SConverter"/>
+        <domain:PatternGalleryBeatDivisorArrayToStringConverter x:Key="BeatDivisorArrayToStringConverter"/>
+        <objectVisualiser:OsuPatternToThumbnailConverter x:Key="OsuPatternToThumbnailConverter"/>
+    </local:SingleRunMappingTool.Resources>
+    <local:SingleRunMappingTool.Styles>
+        <Style Selector="Border.patternCard">
+            <Setter Property="BorderBrush" Value="{DynamicResource MaterialDividerBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style Selector="Border.patternCard.selected">
+            <Setter Property="BorderBrush" Value="{DynamicResource MaterialPrimaryMidBrush}"/>
+            <Setter Property="BorderThickness" Value="2"/>
+        </Style>
+    </local:SingleRunMappingTool.Styles>
+    <Grid RowDefinitions="*,Auto">
+        <Grid Grid.Row="0" RowDefinitions="Auto,*">
+            <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto">
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                    <TextBlock FontSize="32" FontWeight="Bold" Foreground="{DynamicResource MaterialPrimaryMidBrush}" Text="Pattern Gallery"/>
+                    <icons:MaterialIcon Kind="HelpCircle" Width="24" Height="24" Margin="10 0 0 4" VerticalAlignment="Bottom"
+                                        Foreground="{DynamicResource MaterialSecondaryMidBrush}"
+                                        ToolTip.Tip="Import and export patterns from osu! beatmaps and create pattern collections which you can share with your friends.&#x0a;You can add or remove patterns by using the buttons at the bottom.&#x0a;To export a pattern to the current beatmap simply select one or more patterns and click the run button. You can also double-click a pattern to instantly export it.&#x0a;On the right there are export options which allow for additional processing on the pattern during export.&#x0a;With the collection buttons you can rename/import/export/restore your pattern collections."/>
+                </StackPanel>
+                <TextBlock Grid.Column="1" FontSize="28" FontWeight="Light" Margin="20 0"
+                           Foreground="{DynamicResource MaterialPrimaryLightBrush}"
+                           HorizontalAlignment="Right" VerticalAlignment="Center"
+                           TextTrimming="CharacterEllipsis"
+                           Text="{Binding CollectionName}"/>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
+                    <Button Classes="Flat" Click="RenameCollection_Click" ToolTip.Tip="Rename this collection and the collection's directory in the Pattern Files directory.">
+                        <icons:MaterialIcon Kind="Rename" Width="22" Height="22"/>
+                    </Button>
+                    <Button Classes="Flat" Click="ImportCollection_Click" ToolTip.Tip="Import a collection zip file to the projects folder.">
+                        <icons:MaterialIcon Kind="Import" Width="22" Height="22"/>
+                    </Button>
+                    <Button Classes="Flat" Click="ExportCollection_Click" ToolTip.Tip="Export this collection to the Exports folder. The exported file can later be imported with the import button.">
+                        <icons:MaterialIcon Kind="Export" Width="22" Height="22"/>
+                    </Button>
+                    <Button Classes="Flat" Click="RestoreCollection_Click" ToolTip.Tip="Restore the collection from the pattern files directory. This will remove any patterns that have missing files, and add any patterns that have not been indexed. Make sure to back-up your collection before restoring it.">
+                        <icons:MaterialIcon Kind="Restore" Width="22" Height="22"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <Grid Grid.Row="1" Margin="0 18 0 0" ColumnDefinitions="*,20,260">
+                <Grid Grid.Column="0" RowDefinitions="Auto,*,Auto">
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="8" Margin="0 0 0 8">
+                        <icons:MaterialIcon Kind="Magnify" Width="24" Height="24" VerticalAlignment="Bottom" Margin="0 0 0 4"/>
+                        <TextBox Classes="labeled" Width="140" Text="{Binding SearchFilter}"
+                                 assists:TextFieldAssist.Label="Search"
+                                 ToolTip.Tip="Search for a pattern."/>
+                        <ComboBox Width="150" VerticalAlignment="Bottom"
+                                  ItemsSource="{Binding SortableProperties}"
+                                  SelectedItem="{Binding SortProperty}"
+                                  ToolTip.Tip="Sort the patterns by this property."/>
+                        <ComboBox Width="130" VerticalAlignment="Bottom"
+                                  SelectedIndex="{Binding SortDirection}"
+                                  ToolTip.Tip="Sort direction.">
+                            <ComboBoxItem Content="Ascending"/>
+                            <ComboBoxItem Content="Descending"/>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"
+                                  ToolTip.Tip="Double-click a pattern to instantly export it.">
+                        <ScrollViewer.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="_Delete" Command="{Binding RemoveCommand}"
+                                          ToolTip.Tip="Delete selected patterns.">
+                                    <MenuItem.Icon>
+                                        <icons:MaterialIcon Kind="TrashCan"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="_Open in file browser" Command="{Binding OpenExplorerSelectedCommand}"
+                                          ToolTip.Tip="Open the folder with the source files of the selected patterns.">
+                                    <MenuItem.Icon>
+                                        <icons:MaterialIcon Kind="ArrowTopRightThick"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="_Group" Command="{Binding SetGroupCommand}"
+                                          ToolTip.Tip="Put the selected patterns in a group.">
+                                    <MenuItem.Icon>
+                                        <icons:MaterialIcon Kind="FolderMultiple"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                                <MenuItem Header="_Properties" Command="{Binding ShowDetailsCommand}"
+                                          ToolTip.Tip="View additional properties of the pattern.">
+                                    <MenuItem.Icon>
+                                        <icons:MaterialIcon Kind="Information"/>
+                                    </MenuItem.Icon>
+                                </MenuItem>
+                            </ContextMenu>
+                        </ScrollViewer.ContextMenu>
+                        <ItemsControl Name="PatternGroupsList" ItemsSource="{Binding FilteredPatternGroups}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Expander IsExpanded="{Binding IsExpanded, Mode=TwoWay}" Margin="0 0 0 6"
+                                              HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                                        <Expander.Header>
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="20" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{Binding ItemCountText}" FontSize="20" FontStyle="Italic"
+                                                           Opacity="0.6" VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Expander.Header>
+                                        <ItemsControl ItemsSource="{Binding Patterns}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel Orientation="Horizontal"/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Classes="patternCard" Classes.selected="{Binding IsSelected}"
+                                                            Width="158" Height="158" Margin="4" CornerRadius="8"
+                                                            Background="{DynamicResource MaterialCardBackgroundBrush}"
+                                                            PointerPressed="PatternCard_PointerPressed"
+                                                            DoubleTapped="PatternCard_DoubleTapped"
+                                                            ToolTip.Tip="{Binding Name}">
+                                                        <Grid RowDefinitions="*,40">
+                                                            <Image Grid.Row="0" Stretch="None" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                                <Image.Source>
+                                                                    <MultiBinding Converter="{StaticResource OsuPatternToThumbnailConverter}">
+                                                                        <Binding Path="FileName" Mode="OneWay"/>
+                                                                        <Binding Path="DataContext.FileHandler" Mode="OneWay"
+                                                                                 RelativeSource="{RelativeSource AncestorType=local:SingleRunMappingTool}"/>
+                                                                    </MultiBinding>
+                                                                </Image.Source>
+                                                            </Image>
+                                                            <TextBlock Grid.Row="1" Margin="8 0" Text="{Binding Name}" FontWeight="Bold"
+                                                                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Expander>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <StackPanel Grid.Row="2" Margin="5" HorizontalAlignment="Right" Orientation="Horizontal" Spacing="10">
+                        <Button Width="40" Height="40" CornerRadius="20" Padding="0" Command="{Binding AddCodeCommand}"
+                                ToolTip.Tip="Add a pattern from .osu code.">
+                            <icons:MaterialIcon Kind="CodeBraces" Width="24" Height="24"/>
+                        </Button>
+                        <Button Width="40" Height="40" CornerRadius="20" Padding="0" Command="{Binding AddFileCommand}"
+                                ToolTip.Tip="Add a pattern from a file.">
+                            <icons:MaterialIcon Kind="FilePlus" Width="24" Height="24"/>
+                        </Button>
+                        <Button Width="40" Height="40" CornerRadius="20" Padding="0" Command="{Binding AddSelectedCommand}"
+                                ToolTip.Tip="Add a pattern from selected hit objects.">
+                            <icons:MaterialIcon Kind="PlusBox" Width="24" Height="24"/>
+                        </Button>
+                        <Button Width="40" Height="40" CornerRadius="20" Padding="0" Command="{Binding RemoveCommand}"
+                                ToolTip.Tip="Delete selected patterns.">
+                            <icons:MaterialIcon Kind="TrashCan" Width="24" Height="24"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+
+                <GridSplitter Grid.Column="1" Width="1" HorizontalAlignment="Center" Margin="0 0 0 10"
+                              Background="{DynamicResource MaterialDividerBrush}"/>
+
+                <ScrollViewer Grid.Column="2" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0 0 5 0">
+                        <ComboBox HorizontalAlignment="Stretch" SelectedItem="{Binding ExportTimeMode}" ItemsSource="{Binding ExportTimeModes}"
+                                  Margin="0 7 0 0"
+                                  ToolTip.Tip="Determines at what time to put the pattern."/>
+                        <TextBox Classes="labeled" Margin="0 5 0 0" assists:TextFieldAssist.Label="Custom export offset"
+                                 IsVisible="{Binding CustomExportTimeVisible}"
+                                 Text="{Binding CustomExportTime, Converter={StaticResource T2SConverter}}"
+                                 ToolTip.Tip="Determines at what time to put the pattern for the custom offset mode."/>
+                        <TextBox Classes="labeled" Margin="0 5 0 0" assists:TextFieldAssist.Label="Deletion margin"
+                                 Text="{Binding Padding, Converter={StaticResource D2SConverter}}"
+                                 ToolTip.Tip="Extra time in milliseconds around the patterns for deleting parts of the original map."/>
+                        <TextBox Classes="labeled" Margin="0 5 0 0" assists:TextFieldAssist.Label="Parting distance"
+                                 Text="{Binding PartingDistance, Converter={StaticResource D2SConverter}}"
+                                 ToolTip.Tip="Minimum number of beats required in a gap to split a pattern into smaller parts."/>
+                        <TextBox Classes="labeled" Margin="0 5 0 0" assists:TextFieldAssist.Label="Beat divisors"
+                                 Text="{Binding BeatDivisors, Converter={StaticResource BeatDivisorArrayToStringConverter}}"
+                                 ToolTip.Tip="Input any number of beat divisors here separated with commas. Example: 1/4, 1/12, 1/7, 4/5, 0.13435622499"/>
+                        <Grid Margin="0 5 0 0" ColumnDefinitions="*,5,*">
+                            <TextBox Classes="labeled" Grid.Column="0" assists:TextFieldAssist.Label="Custom scale"
+                                     Text="{Binding CustomScale, Converter={StaticResource D2SConverter}}"
+                                     ToolTip.Tip="Scalar to change the size of the pattern."/>
+                            <TextBox Classes="labeled" Grid.Column="2" assists:TextFieldAssist.Label="Custom rotate"
+                                     Text="{Binding CustomRotate, Converter={StaticResource D2SConverter}}"
+                                     ToolTip.Tip="Degrees to rotate the pattern clockwise."/>
+                        </Grid>
+                        <ComboBox HorizontalAlignment="Stretch" Margin="0 5 0 0"
+                                  SelectedItem="{Binding PatternOverwriteMode}" ItemsSource="{Binding PatternOverwriteModes}"
+                                  ToolTip.Tip="Determines how to overwrite the objects in the original beatmap when a pattern gets placed on them."/>
+                        <ComboBox HorizontalAlignment="Stretch" Margin="0 5 0 0"
+                                  SelectedItem="{Binding TimingOverwriteMode}" ItemsSource="{Binding TimingOverwriteModes}"
+                                  ToolTip.Tip="Determines how to combine the timing of the orignal beatmap and the timing of the pattern."/>
+
+                        <CheckBox Content="Include hitsounds" Margin="0 5 0 0" HorizontalAlignment="Left"
+                                  ToolTip.Tip="Export the pattern with the hitsound effects of the pattern timing points."
+                                  IsChecked="{Binding IncludeHitsounds}"/>
+                        <CheckBox Content="Include kiai" HorizontalAlignment="Left"
+                                  ToolTip.Tip="Export the pattern with the kiai of the pattern."
+                                  IsChecked="{Binding IncludeKiai}"/>
+                        <CheckBox Content="Scale to new circle size" HorizontalAlignment="Left"
+                                  ToolTip.Tip="Scale the pattern such that the spacing relative to the circle size stays the same."
+                                  IsChecked="{Binding ScaleToNewCircleSize}"/>
+                        <CheckBox Content="Scale to new timing" HorizontalAlignment="Left"
+                                  ToolTip.Tip="Scale the pattern in time such that the number of beats between objects stays the same in the new timing. Incorrect snaps can occur if your timing has unsnapped redlines. Do not use this if you have 0 or infinite BPM redlines."
+                                  IsChecked="{Binding ScaleToNewTiming}"/>
+                        <CheckBox Content="Snap to new timing" HorizontalAlignment="Left"
+                                  ToolTip.Tip="Snap the objects of the pattern to the new timing using the specified beat divisors."
+                                  IsChecked="{Binding SnapToNewTiming}"/>
+                        <CheckBox Content="Manualify stacks" HorizontalAlignment="Left"
+                                  ToolTip.Tip="Manually stack objects of the pattern."
+                                  IsChecked="{Binding FixStackLeniency}"/>
+                        <CheckBox Content="Fix global SV" HorizontalAlignment="Left"
+                                  ToolTip.Tip="Adjust greenline SV in the pattern to the new global SV so sliders have the same SV in the new beatmap."
+                                  IsChecked="{Binding FixGlobalSv}"/>
+                        <CheckBox Content="Fix BPM SV" HorizontalAlignment="Left"
+                                  ToolTip.Tip="Adjust greenline SV in the pattern to the new BPM so sliders have the same SV in the new beatmap. It is recommended to disable this feature if you are using the 'Scale to new timing' feature."
+                                  IsChecked="{Binding FixBpmSv}"/>
+                        <CheckBox Content="Fix colourhax" HorizontalAlignment="Left"
+                                  ToolTip.Tip="Adjust colour skip such that the colour indices of objects stay the same for the pattern and the original beatmap."
+                                  IsChecked="{Binding FixColourHax}"/>
+                        <CheckBox Content="Fix slider tick rate" HorizontalAlignment="Left"
+                                  ToolTip.Tip="Multiply BPM in the pattern so the slider tick rate in the pattern stays the same."
+                                  IsChecked="{Binding FixTickRate}"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+
+            <Button Grid.Row="1" Width="56" Height="56" CornerRadius="28" Margin="10"
+                    VerticalAlignment="Bottom" HorizontalAlignment="Right"
+                    IsEnabled="{Binding $parent[local:SingleRunMappingTool].CanRun}"
+                    Click="Start_Click"
+                    ToolTip.Tip="Run this tool.">
+                <icons:MaterialIcon Kind="Play" Width="36" Height="36"/>
+            </Button>
+        </Grid>
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+            <TextBlock Grid.Column="0" Text="Made by OliBomby" FontWeight="Bold" Opacity="0.58" VerticalAlignment="Bottom"/>
+            <ProgressBar Grid.Column="1" Value="{Binding $parent[local:SingleRunMappingTool].Progress}" Margin="20 0" Height="20"/>
+        </Grid>
+    </Grid>
+</local:SingleRunMappingTool>

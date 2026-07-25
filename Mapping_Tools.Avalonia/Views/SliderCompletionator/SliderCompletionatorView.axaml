@@ -1,0 +1,95 @@
+<local:SingleRunMappingTool xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:Mapping_Tools.Views"
+             xmlns:domain="clr-namespace:Mapping_Tools.Components.Domain"
+             xmlns:assists="clr-namespace:Material.Styles.Assists;assembly=Material.Styles"
+             xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             mc:Ignorable="d"
+             d:DesignHeight="650" d:DesignWidth="760"
+             x:Class="Mapping_Tools.Views.SliderCompletionator.SliderCompletionatorView">
+    <local:SingleRunMappingTool.Resources>
+        <domain:SliderToolsDoubleToStringConverter x:Key="SliderToolsDoubleToStringConverter"/>
+        <domain:SliderToolsTimeToStringConverter x:Key="SliderToolsTimeToStringConverter"/>
+    </local:SingleRunMappingTool.Resources>
+    <Grid RowDefinitions="*,Auto">
+        <Grid Grid.Row="0">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock FontSize="32" FontWeight="Bold" Foreground="{DynamicResource MaterialPrimaryMidBrush}" Text="Slider Completionator"/>
+                    <icons:MaterialIcon Kind="HelpCircle" Width="24" Height="24" Margin="10 0 0 4" VerticalAlignment="Bottom"
+                                        Foreground="{DynamicResource MaterialSecondaryMidBrush}"
+                                        ToolTip.Tip="Change the length and duration of selected sliders and this tool will automatically handle the slider velocity for you.&#x0a;Input a value of -1 anywhere to indicate that you want to keep that variable unchanged.&#x0a;For example, 1 duration and -1 length will change the duration to 1 beat while keeping the length the same."/>
+                    <icons:MaterialIcon Kind="LightningBoltCircle" Width="24" Height="24" Margin="10 0 0 4" VerticalAlignment="Bottom"
+                                        Foreground="{DynamicResource MaterialPrimaryLightBrush}"
+                                        ToolTip.Tip="This tool is compatible with QuickRun!"/>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0 26 0 0" HorizontalAlignment="Left" Spacing="15">
+                    <ComboBox Name="SelectionModeBox" Width="258"
+                              ItemsSource="{Binding ImportModes}" SelectedItem="{Binding ImportModeSetting}"
+                              ToolTip.Tip="Choose how to select sliders to completionate."/>
+                    <TextBox Classes="labeled" Width="258" Text="{Binding TimeCode}" IsVisible="{Binding TimeCodeBoxVisible}"
+                             assists:TextFieldAssist.Label="Time code"
+                             ToolTip.Tip="Input a time code here. Example time code: 00:56:823 (1,2,1,2) - "/>
+                </StackPanel>
+
+                <CheckBox Margin="0 20 0 0" Content="Move anchors to new length" IsChecked="{Binding MoveAnchors}"
+                          ToolTip.Tip="Move the anchors such that the last anchor is exactly on the slider end. Much like using Ctrl+G twice in the editor, but better."/>
+
+                <CheckBox Name="UseEndTimeBox" Content="Use slider end time" IsChecked="{Binding UseEndTime}"
+                          ToolTip.Tip="Lets you input the slider end time instead of the duration. This will replace the duration field with the end time field."/>
+                <CheckBox Content="Use current editor time"
+                          IsEnabled="{Binding #UseEndTimeBox.IsChecked}"
+                          IsChecked="{Binding UseCurrentEditorTime}"
+                          ToolTip.Tip="Snap the slider ends to the current editor time."/>
+
+                <CheckBox Name="DelegateSvToBpmBox" Content="Delegate SV to BPM"
+                          ToolTip.Tip="Use BPM to determine the velocity of the slider instead of greenline SV."
+                          IsChecked="{Binding DelegateToBpm}"/>
+                <CheckBox Content="Remove slider ticks"
+                          ToolTip.Tip="Use a NaN greenline to remove slider ticks from the slider."
+                          IsEnabled="{Binding #DelegateSvToBpmBox.IsChecked}"
+                          IsChecked="{Binding RemoveSliderTicks}"/>
+
+                <Border Height="1" Background="{DynamicResource MaterialDividerBrush}" Margin="0 20 0 20" HorizontalAlignment="Left" Width="531"/>
+
+                <StackPanel HorizontalAlignment="Left" Width="258" Spacing="20">
+                    <ComboBox Width="258"
+                              ItemsSource="{Binding FreeVariables}" SelectedItem="{Binding FreeVariableSetting}"
+                              ToolTip.Tip="Choose which variable will be calculated by Slider Completionator."/>
+
+                    <TextBox Classes="labeled" assists:TextFieldAssist.Label="Duration (beats)"
+                             Text="{Binding Duration, Converter={StaticResource SliderToolsDoubleToStringConverter}, ConverterParameter=-1}"
+                             IsVisible="{Binding DurationBoxVisible}"
+                             ToolTip.Tip="Wanted duration of the slider in beats. Input -1 for no change."/>
+                    <TextBox Classes="labeled" assists:TextFieldAssist.Label="End time (ms)"
+                             Text="{Binding EndTime, Converter={StaticResource SliderToolsTimeToStringConverter}, ConverterParameter=-1}"
+                             IsVisible="{Binding EndTimeBoxVisible}"
+                             ToolTip.Tip="Wanted slider end time in milliseconds. Input -1 for no change. You can also input osu! timestamps like '00:56:823'."/>
+                    <TextBox Classes="labeled" assists:TextFieldAssist.Label="Length (fraction of full path)"
+                             Text="{Binding Length, Converter={StaticResource SliderToolsDoubleToStringConverter}, ConverterParameter=-1}"
+                             IsVisible="{Binding LengthBoxVisible}"
+                             ToolTip.Tip="Wanted length of the slider. This value represents a fraction of the complete path defined by the anchors, so '1' lets the slider end be exactly on the last anchor."/>
+                    <TextBox Classes="labeled" assists:TextFieldAssist.Label="Slider velocity multiplier"
+                             Text="{Binding SliderVelocity, Converter={StaticResource SliderToolsDoubleToStringConverter}, ConverterParameter=-1}"
+                             IsVisible="{Binding VelocityBoxVisible}"
+                             ToolTip.Tip="Wanted slider velocity multiplier of the inherited timing point. Input -1 for no change."/>
+                </StackPanel>
+            </StackPanel>
+
+            <Button Width="56" Height="56" CornerRadius="28" Margin="10"
+                    VerticalAlignment="Bottom" HorizontalAlignment="Right"
+                    IsEnabled="{Binding $parent[local:SingleRunMappingTool].CanRun}"
+                    Click="Start_Click"
+                    ToolTip.Tip="Run this tool.">
+                <icons:MaterialIcon Kind="Play" Width="36" Height="36"/>
+            </Button>
+        </Grid>
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+            <TextBlock Grid.Column="0" Text="Made by OliBomby" FontWeight="Bold" Opacity="0.58" VerticalAlignment="Bottom"/>
+            <ProgressBar Grid.Column="1" Value="{Binding $parent[local:SingleRunMappingTool].Progress}" Margin="20 0" Height="20"/>
+        </Grid>
+    </Grid>
+</local:SingleRunMappingTool>

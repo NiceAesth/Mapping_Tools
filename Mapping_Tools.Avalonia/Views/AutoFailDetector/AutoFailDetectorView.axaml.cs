@@ -5,16 +5,20 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Mapping_Tools.Classes.BeatmapHelper;
 using Mapping_Tools.Classes.SystemTools;
+using Mapping_Tools.Classes.SystemTools.QuickRun;
 using Mapping_Tools.Classes.ToolHelpers;
 using Mapping_Tools.Viewmodels;
 
 namespace Mapping_Tools.Views.AutoFailDetector {
+    [SmartQuickRunUsage(SmartQuickRunTargets.Always)]
     [VerticalContentScroll]
-    public partial class AutoFailDetectorView : SingleRunMappingTool {
+    public partial class AutoFailDetectorView : SingleRunMappingTool, IQuickRun {
         private List<double> unloadingObjects;
         private List<double> potentialUnloadingObjects;
         private List<double> potentialDisruptors;
         private double endTimeMonitor;
+
+        public event EventHandler RunFinished;
 
         public static readonly string ToolName = "Auto-fail Detector";
 
@@ -31,6 +35,10 @@ namespace Mapping_Tools.Views.AutoFailDetector {
 
         private void Start_Click(object sender, RoutedEventArgs e) {
             RunTool(MainWindow.AppWindow.GetCurrentMaps(), quick: SettingsManager.Settings.AlwaysQuickRun);
+        }
+
+        public void QuickRun() {
+            RunTool(new[] { IOHelper.GetCurrentBeatmapOrCurrentBeatmap() }, quick: true);
         }
 
         private void RunTool(string[] paths, bool quick = false) {
@@ -101,6 +109,8 @@ namespace Mapping_Tools.Views.AutoFailDetector {
             endTimeMonitor = mapEndTime;
 
             UpdateProgressBar(worker, 100);
+
+            RunFinished?.Invoke(this, new RunToolCompletedEventArgs(true, false, args.Quick));
 
             return autoFail ? $"{autoFailDetector.UnloadingObjects.Count} unloading objects detected and {autoFailDetector.PotentialUnloadingObjects.Count} potential unloading objects detected!" :
                 autoFailDetector.PotentialUnloadingObjects.Count > 0 ? $"No auto-fail, but {autoFailDetector.PotentialUnloadingObjects.Count} potential unloading objects detected." :
