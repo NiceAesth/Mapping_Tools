@@ -34,17 +34,15 @@ Requires [.NET 5 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/do
 See the [Trello board](https://trello.com/b/iTmmw3eP/mapping-tools).
 
 ## Used libraries
-- [MaterialDesignInXamlToolkit](https://github.com/MaterialDesignInXAML/MaterialDesignInXamlToolkit)
+
 - [Newtonsoft.Json](https://github.com/JamesNK/Newtonsoft.Json)
 - [NAudio](https://github.com/naudio/NAudio)
 - [NAudio Vorbis](https://github.com/naudio/Vorbis)
-- [OsuMemoryDataProvider](https://github.com/Piotrekol)
-- [Microsoft Windows API Code Pack](https://github.com/aybe/Windows-API-Code-Pack-1.1)
 - [Editor Reader](https://github.com/Karoo13/EditorReader)
-- [NonInvasiveKeyboardHook](https://github.com/kfirprods/NonInvasiveKeyboardHook)
-- [Overlay.NET](https://github.com/lolp1/Overlay.NET)
+- [Avalonia](https://github.com/AvaloniaUI/Avalonia)
+- [Material.Avalonia](https://github.com/AvaloniaCommunity/Material.Avalonia)
+- [SharpHook](https://github.com/TolikPylypchuk/SharpHook)
+- [Velopack](https://github.com/velopack/velopack)
+- [SkiaSharp](https://github.com/mono/SkiaSharp)
 - [.NET Ogg Vorbis Encoder](https://github.com/SteveLillis/.NET-Ogg-Vorbis-Encoder)
-- [Onova](https://github.com/Tyrrrz/Onova)
-- [Extended WPF Toolkit](https://github.com/xceedsoftware/wpftoolkit)
-- [VirtualizingWrapPanel](https://github.com/sbaeumlisberger/VirtualizingWrapPanel)
 

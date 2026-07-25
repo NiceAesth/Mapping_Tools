@@ -11,7 +11,7 @@ namespace Mapping_Tools_Tests.Classes.BeatmapHelper {
     public class BeatmapHelperTests {
         [TestMethod]
         public void UnchangingEmptyMapCodeTest() {
-            var path = "Resources\\EmptyTestMap.osu";
+            var path = Path.Combine("Resources", "EmptyTestMap.osu");
             var expectedContent = File.ReadAllText(path);
             var editor = new BeatmapEditor(path);
             var actualContent = SerializeLines(editor.Beatmap.GetLines());
@@ -21,7 +21,7 @@ namespace Mapping_Tools_Tests.Classes.BeatmapHelper {
 
         [TestMethod]
         public void UnchangingComplicatedMapCodeTest() {
-            var path = "Resources\\ComplicatedTestMap.osu";
+            var path = Path.Combine("Resources", "ComplicatedTestMap.osu");
             var expectedContent = File.ReadAllText(path);
             var editor = new BeatmapEditor(path);
             var actualContent = SerializeLines(editor.Beatmap.GetLines());
@@ -31,7 +31,7 @@ namespace Mapping_Tools_Tests.Classes.BeatmapHelper {
 
         [TestMethod]
         public void UnchangingLazerMapCodeTest() {
-            var path = "Resources\\THE ORAL CIGARETTES - GET BACK (Nikakis) [Sotarks_ Cataclysm].osu";
+            var path = Path.Combine("Resources", "THE ORAL CIGARETTES - GET BACK (Nikakis) [Sotarks_ Cataclysm].osu");
             var expectedContent = File.ReadAllText(path);
             var editor = new BeatmapEditor(path);
             var actualContent = SerializeLines(editor.Beatmap.GetLines());
@@ -41,7 +41,7 @@ namespace Mapping_Tools_Tests.Classes.BeatmapHelper {
 
         [TestMethod]
         public void UnchangingStoryboardedMapCodeTest() {
-            var path = "Resources\\Camellia - Body F10ating in the Zero Gravity Space (Orange_) [Nonsubmersible].osu";
+            var path = Path.Combine("Resources", "Camellia - Body F10ating in the Zero Gravity Space (Orange_) [Nonsubmersible].osu");
             var expectedContent = File.ReadAllText(path);
             var editor = new BeatmapEditor(path);
             var actualContent = SerializeLines(editor.Beatmap.GetLines());
@@ -51,7 +51,7 @@ namespace Mapping_Tools_Tests.Classes.BeatmapHelper {
 
         [TestMethod]
         public void UnchangingStoryboardCodeTest() {
-            var path = "Resources\\TestStoryboard.osb";
+            var path = Path.Combine("Resources", "TestStoryboard.osb");
             var expectedContent = File.ReadAllText(path);
             var editor = new StoryboardEditor(path);
             var actualContent = SerializeLines(editor.StoryBoard.GetLines());
