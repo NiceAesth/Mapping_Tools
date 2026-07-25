@@ -1,0 +1,66 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:themes="clr-namespace:Material.Styles.Themes;assembly=Material.Styles"
+             xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             xmlns:dialogHost="clr-namespace:DialogHostAvalonia;assembly=DialogHost.Avalonia"
+             x:Class="Mapping_Tools.App">
+    <Application.Styles>
+        <themes:MaterialTheme BaseTheme="Dark" PrimaryColor="Purple" SecondaryColor="Lime" />
+        <icons:MaterialIconStyles />
+        <dialogHost:DialogHostStyles />
+        <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
+        <Style Selector=":is(TemplatedControl)">
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="Button">
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="Padding" Value="12 4" />
+        </Style>
+        <Style Selector="TextBox">
+            <Setter Property="MinHeight" Value="22" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="FontSize" Value="13" />
+        </Style>
+        <Style Selector="TextBox:not(.outline) /template/ Panel#PART_TextFieldPanel">
+            <Setter Property="MinHeight" Value="24" />
+        </Style>
+        <Style Selector="TextBox:not(.outline) /template/ Panel#PART_TextContainer">
+            <Setter Property="Margin" Value="0 2 4 1" />
+        </Style>
+        <Style Selector="TextBox.labeled:not(.outline) /template/ Panel#PART_TextFieldPanel">
+            <Setter Property="MinHeight" Value="44" />
+        </Style>
+        <Style Selector="TextBox.labeled:not(.outline) /template/ Panel#PART_TextContainer">
+            <Setter Property="Margin" Value="0 18 4 1" />
+        </Style>
+        <Style Selector="TextBox.labeled:not(.outline):empty:not(:focus-within) /template/ Border#PART_LabelRootBorder">
+            <Setter Property="Margin" Value="0 16 1 1" />
+        </Style>
+        <Style Selector="TextBox.labeled:not(.outline):focus-within /template/ Border#PART_LabelRootBorder, TextBox.labeled:not(.outline):not(:empty) /template/ Border#PART_LabelRootBorder">
+            <Setter Property="Margin" Value="0 2 1 1" />
+        </Style>
+        <Style Selector="TextBox.outline /template/ Panel#PART_TextFieldPanel">
+            <Setter Property="MinHeight" Value="38" />
+        </Style>
+        <Style Selector="ComboBox">
+            <Setter Property="MinHeight" Value="26" />
+            <Setter Property="Padding" Value="4 2" />
+        </Style>
+        <Style Selector="ToggleSwitch">
+            <Setter Property="MinHeight" Value="22" />
+        </Style>
+        <Style Selector="NumericUpDown">
+            <Setter Property="MinHeight" Value="26" />
+        </Style>
+        <Style Selector="CheckBox">
+            <Setter Property="MinHeight" Value="22" />
+        </Style>
+        <Style Selector="ListBoxItem">
+            <Setter Property="MinHeight" Value="26" />
+            <Setter Property="Padding" Value="10 2" />
+        </Style>
+        <Style Selector="MenuItem">
+            <Setter Property="Padding" Value="10 4" />
+        </Style>
+    </Application.Styles>
+</Application>

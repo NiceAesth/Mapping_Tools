@@ -1,0 +1,198 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:assists="clr-namespace:Material.Styles.Assists;assembly=Material.Styles"
+        xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+        mc:Ignorable="d"
+        Title="Add layers" Height="560" Width="640"
+        WindowStartupLocation="CenterOwner"
+        FontSize="14"
+        FontWeight="Medium"
+        x:Class="Mapping_Tools.Views.HitsoundStudio.HitsoundLayerImportWindow">
+    <Grid RowDefinitions="*,60">
+        <TabControl Name="Tabs" Grid.Row="0" TabStripPlacement="Left">
+            <TabItem Header="Simple layer">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10">
+                        <TextBox Classes="labeled" Name="NameBox0" Margin="0 5 0 0"
+                                 assists:TextFieldAssist.Label="Name"
+                                 ToolTip.Tip="The name of the new hitsound layer."/>
+                        <ComboBox Name="SampleSetBox0" SelectedIndex="0" Cursor="Hand" Margin="0 5 0 0"
+                                  ToolTip.Tip="The sample set corresponding to the sound of the new hitsound layer.">
+                            <ComboBoxItem Content="Normal" Cursor="Hand"/>
+                            <ComboBoxItem Content="Soft" Cursor="Hand"/>
+                            <ComboBoxItem Content="Drum" Cursor="Hand"/>
+                        </ComboBox>
+                        <ComboBox Name="HitsoundBox0" SelectedIndex="0" Cursor="Hand" Margin="0 5 0 0"
+                                  ToolTip.Tip="The hitsound corresponding to the sound of the new hitsound layer.">
+                            <ComboBoxItem Content="Normal" Cursor="Hand"/>
+                            <ComboBoxItem Content="Whistle" Cursor="Hand"/>
+                            <ComboBoxItem Content="Finish" Cursor="Hand"/>
+                            <ComboBoxItem Content="Clap" Cursor="Hand"/>
+                        </ComboBox>
+                        <Grid Margin="0 15 0 0" ColumnDefinitions="*,Auto">
+                            <TextBox Classes="labeled" Grid.Column="0" Name="SamplePathBox0"
+                                     assists:TextFieldAssist.Label="Hitsound sample"
+                                     ToolTip.Tip="The path to the sound sample of the new hitsound layer."/>
+                            <Button Grid.Column="1" Cursor="Hand" Click="SampleBrowse0_Click" Background="Transparent" BorderThickness="0" VerticalAlignment="Bottom"
+                                    ToolTip.Tip="Select files with File Explorer.">
+                                <icons:MaterialIcon Width="30" Height="30" Kind="Folder" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                            </Button>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Import layer stack">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10">
+                        <TextBox Classes="labeled" Name="NameBox" Margin="0 5 0 0"
+                                 assists:TextFieldAssist.Label="Name"
+                                 ToolTip.Tip="The name of the new hitsound layer."/>
+                        <ComboBox Name="SampleSetBox" SelectedIndex="0" Cursor="Hand" Margin="0 5 0 0"
+                                  ToolTip.Tip="The sample set corresponding to the sound of the new hitsound layer.">
+                            <ComboBoxItem Content="Normal" Cursor="Hand"/>
+                            <ComboBoxItem Content="Soft" Cursor="Hand"/>
+                            <ComboBoxItem Content="Drum" Cursor="Hand"/>
+                        </ComboBox>
+                        <ComboBox Name="HitsoundBox" SelectedIndex="0" Cursor="Hand" Margin="0 5 0 0"
+                                  ToolTip.Tip="The hitsound corresponding to the sound of the new hitsound layer.">
+                            <ComboBoxItem Content="Normal" Cursor="Hand"/>
+                            <ComboBoxItem Content="Whistle" Cursor="Hand"/>
+                            <ComboBoxItem Content="Finish" Cursor="Hand"/>
+                            <ComboBoxItem Content="Clap" Cursor="Hand"/>
+                        </ComboBox>
+                        <Grid Margin="0 15 0 0" ColumnDefinitions="*,Auto">
+                            <TextBox Classes="labeled" Grid.Column="0" Name="SamplePathBox"
+                                     assists:TextFieldAssist.Label="Hitsound sample"
+                                     ToolTip.Tip="The path to the sound sample of the new hitsound layer."/>
+                            <Button Grid.Column="1" Cursor="Hand" Click="SampleBrowse_Click" Background="Transparent" BorderThickness="0" VerticalAlignment="Bottom"
+                                    ToolTip.Tip="Select files with File Explorer.">
+                                <icons:MaterialIcon Width="30" Height="30" Kind="Folder" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                            </Button>
+                        </Grid>
+                        <Grid Margin="0 15 0 0" ColumnDefinitions="*,Auto,5,Auto">
+                            <TextBox Classes="labeled" Grid.Column="0" Name="BeatmapPathBox"
+                                     assists:TextFieldAssist.Label="Source beatmap"
+                                     ToolTip.Tip="The source beatmap to import the hitsound stack from."/>
+                            <Button Grid.Column="1" Cursor="Hand" Click="BeatmapLoad_Click" Background="Transparent" BorderThickness="0" VerticalAlignment="Bottom"
+                                    ToolTip.Tip="Fetch the selected beatmap from your osu! client.">
+                                <icons:MaterialIcon Width="30" Height="30" Kind="RestoreFromTrash" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                            </Button>
+                            <Button Grid.Column="3" Cursor="Hand" Click="BeatmapBrowse_Click" Background="Transparent" BorderThickness="0" VerticalAlignment="Bottom"
+                                    ToolTip.Tip="Select beatmaps with File Explorer.">
+                                <icons:MaterialIcon Width="30" Height="30" Kind="Folder" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                            </Button>
+                        </Grid>
+                        <Grid ColumnDefinitions="*,5,*">
+                            <TextBox Classes="labeled" Grid.Column="0" Name="XCoordBox"
+                                     assists:TextFieldAssist.Label="X coordinate"
+                                     ToolTip.Tip="The X coordinate of the stack in the source beatmap which dictates all the times when the sound has to be played."/>
+                            <TextBox Classes="labeled" Grid.Column="2" Name="YCoordBox"
+                                     assists:TextFieldAssist.Label="Y coordinate"
+                                     ToolTip.Tip="The Y coordinate of the stack in the source beatmap which dictates all the times when the sound has to be played."/>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Import hitsounds">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10">
+                        <TextBox Classes="labeled" Name="NameBox2" Margin="0 5 0 0"
+                                 assists:TextFieldAssist.Label="Name"
+                                 ToolTip.Tip="The name of the new hitsound layers."/>
+                        <Grid Margin="0 15 0 0" ColumnDefinitions="*,Auto,5,Auto">
+                            <TextBox Classes="labeled" Grid.Column="0" Name="BeatmapPathBox2"
+                                     assists:TextFieldAssist.Label="Source beatmap"
+                                     ToolTip.Tip="The source beatmap to import all the hitsounds from."/>
+                            <Button Grid.Column="1" Cursor="Hand" Click="BeatmapLoad2_Click" Background="Transparent" BorderThickness="0" VerticalAlignment="Bottom"
+                                    ToolTip.Tip="Fetch the selected beatmap from your osu! client.">
+                                <icons:MaterialIcon Width="30" Height="30" Kind="RestoreFromTrash" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                            </Button>
+                            <Button Grid.Column="3" Cursor="Hand" Click="BeatmapBrowse2_Click" Background="Transparent" BorderThickness="0" VerticalAlignment="Bottom"
+                                    ToolTip.Tip="Select beatmaps with File Explorer.">
+                                <icons:MaterialIcon Width="30" Height="30" Kind="Folder" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                            </Button>
+                        </Grid>
+                        <CheckBox Name="VolumesBox2" Content="Discriminate volumes" Margin="0 15 0 0" HorizontalAlignment="Left"
+                                  ToolTip.Tip="Make seperate hitsound layers for all the different volumes a sample gets played."/>
+                        <CheckBox Name="DetectDuplicateSamplesBox2" Content="Detect duplicate samples" HorizontalAlignment="Left"
+                                  ToolTip.Tip="Scan all the sound sample files in the source beatmap folder and merge hitsound layers which produce the exact same sound."/>
+                        <CheckBox Name="RemoveDuplicatesBox2" Content="Remove duplicate hitsounds" HorizontalAlignment="Left"
+                                  ToolTip.Tip="Remove duplicate values in the Times field. Useful for importing from mania maps."/>
+                        <CheckBox Name="IncludeStoryboardBox2" Content="Include storyboarded samples" HorizontalAlignment="Left"
+                                  ToolTip.Tip="Also import storyboarded samples."/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Import MIDI">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10">
+                        <TextBox Classes="labeled" Name="NameBox3" Margin="0 5 0 0"
+                                 assists:TextFieldAssist.Label="Name"
+                                 ToolTip.Tip="The name of the new hitsound layers."/>
+                        <Grid Margin="0 15 0 0" ColumnDefinitions="*,Auto">
+                            <TextBox Classes="labeled" Grid.Column="0" Name="BeatmapPathBox3"
+                                     assists:TextFieldAssist.Label="Source MIDI"
+                                     ToolTip.Tip="The MIDI file to import the piece from."/>
+                            <Button Grid.Column="1" Cursor="Hand" Click="MIDIBrowse3_Click" Background="Transparent" BorderThickness="0" VerticalAlignment="Bottom"
+                                    ToolTip.Tip="Select files with File Explorer.">
+                                <icons:MaterialIcon Width="30" Height="30" Kind="Folder" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                            </Button>
+                        </Grid>
+                        <TextBox Classes="labeled" Name="OffsetBox3" Margin="0 15 0 0" Text="0"
+                                 assists:TextFieldAssist.Label="Offset"
+                                 ToolTip.Tip="The start time offset of the MIDI in milliseconds."/>
+                        <CheckBox Name="InstrumentBox3" Content="Discriminate instruments" IsChecked="True" Margin="0 15 0 0" HorizontalAlignment="Left"
+                                  ToolTip.Tip="Make seperate hitsound layers for different instruments in the music."/>
+                        <CheckBox Name="KeysoundBox3" Content="Discriminate keysounds" IsChecked="True" HorizontalAlignment="Left"
+                                  ToolTip.Tip="Make seperate hitsound layers for different keys in the music."/>
+                        <CheckBox Name="LengthBox3" Content="Discriminate lengths" IsChecked="False" HorizontalAlignment="Left"
+                                  ToolTip.Tip="Make seperate hitsound layers for different lengths of notes in the music."/>
+                        <TextBox Classes="labeled" Name="LengthRoughnessBox3" Margin="0 8 0 8" Text="2"
+                                 assists:TextFieldAssist.Label="Length rounding roughness"
+                                 ToolTip.Tip="Quantize lenghts of notes to generate less hitsound layers. Exponential ceiling. 1 = standard ceiling, 5 = extreme ceiling"
+                                 IsVisible="{Binding #LengthBox3.IsChecked}"/>
+                        <CheckBox Name="VelocityBox3" Content="Discriminate velocities" IsChecked="False" HorizontalAlignment="Left"
+                                  ToolTip.Tip="Make seperate hitsound layers for different velocities of notes in the music."/>
+                        <TextBox Classes="labeled" Name="VelocityRoughnessBox3" Margin="0 8 0 8" Text="10"
+                                 assists:TextFieldAssist.Label="Velocity rounding roughness"
+                                 ToolTip.Tip="Quantize velocities of notes to generate less hitsound layers. Linear ceiling. 1 = intervals of 1, 5 = intervals of 5"
+                                 IsVisible="{Binding #VelocityBox3.IsChecked}"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Import storyboard">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="10">
+                        <TextBox Classes="labeled" Name="NameBox4" Margin="0 5 0 0"
+                                 assists:TextFieldAssist.Label="Name"
+                                 ToolTip.Tip="The name of the new hitsound layers."/>
+                        <Grid Margin="0 15 0 0" ColumnDefinitions="*,Auto,5,Auto">
+                            <TextBox Classes="labeled" Grid.Column="0" Name="BeatmapPathBox4"
+                                     assists:TextFieldAssist.Label="Source beatmap"
+                                     ToolTip.Tip="The source beatmap to import the storyboarded samples from."/>
+                            <Button Grid.Column="1" Cursor="Hand" Click="BeatmapLoad4_Click" Background="Transparent" BorderThickness="0" VerticalAlignment="Bottom"
+                                    ToolTip.Tip="Fetch the selected beatmap from your osu! client.">
+                                <icons:MaterialIcon Width="30" Height="30" Kind="RestoreFromTrash" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                            </Button>
+                            <Button Grid.Column="3" Cursor="Hand" Click="BeatmapBrowse4_Click" Background="Transparent" BorderThickness="0" VerticalAlignment="Bottom"
+                                    ToolTip.Tip="Select beatmaps with File Explorer.">
+                                <icons:MaterialIcon Width="30" Height="30" Kind="Folder" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                            </Button>
+                        </Grid>
+                        <CheckBox Name="VolumesBox4" Content="Discriminate volumes" Margin="0 15 0 0" HorizontalAlignment="Left"
+                                  ToolTip.Tip="Make seperate hitsound layers for all the different volumes a sample gets played."/>
+                        <CheckBox Name="RemoveDuplicatesBox4" Content="Remove duplicate samples" HorizontalAlignment="Left"
+                                  ToolTip.Tip="Remove duplicate values in the Times field."/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" Margin="14">
+            <Button Grid.Column="0" Content="Accept" Click="Add_Click" FontWeight="Bold" Margin="0 0 10 0"/>
+            <Button Grid.Column="1" Content="Cancel" Click="Cancel_Click" FontWeight="Bold" Margin="10 0 0 0"/>
+        </Grid>
+    </Grid>
+</Window>

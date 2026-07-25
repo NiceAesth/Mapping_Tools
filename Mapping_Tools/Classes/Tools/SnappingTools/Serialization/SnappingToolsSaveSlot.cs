@@ -39,7 +39,7 @@ namespace Mapping_Tools.Classes.Tools.SnappingTools.Serialization {
             Preferences = new SnappingToolsPreferences();
 
             // Setup hotkey stuff
-            projectHotkey = new Hotkey(Key.None, ModifierKeys.None);
+            projectHotkey = new Hotkey(Keys.None, KeyModifiers.None);
             hotkeyHandle = GenerateActiveHotkeyHandle();
 
             PropertyChanged += OnPropertyChanged;

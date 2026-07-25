@@ -103,7 +103,7 @@ namespace Mapping_Tools_Tests {
             expected.CurrentPreferences.AcceptableDifference = 70.1;
             expected.CurrentPreferences.DebugEnabled = true;
             expected.CurrentPreferences.UpdateMode = UpdateMode.OsuActivated;
-            expected.CurrentPreferences.LockHotkey = new Hotkey(Key.K, ModifierKeys.Shift);
+            expected.CurrentPreferences.LockHotkey = new Hotkey(Keys.K, KeyModifiers.Shift);
             expected.CurrentPreferences.GeneratorSettings.Values.First().IsDeep = true;
             expected.CurrentPreferences.GeneratorSettings.Values.First().InputPredicate.Predicates.Add(new SelectionPredicate {NeedSelected = true});
 

@@ -1,0 +1,149 @@
+<local:SingleRunMappingTool xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:Mapping_Tools.Views"
+             xmlns:domain="clr-namespace:Mapping_Tools.Components.Domain"
+             xmlns:assists="clr-namespace:Material.Styles.Assists;assembly=Material.Styles"
+             xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             mc:Ignorable="d"
+             d:DesignHeight="650" d:DesignWidth="760"
+             x:Class="Mapping_Tools.Views.ComboColourStudio.ComboColourStudioView">
+    <local:SingleRunMappingTool.Resources>
+        <domain:MetadataManagerTimeToStringConverter x:Key="TimeToStringConverter"/>
+        <domain:MetadataManagerColourToBrushConverter x:Key="ColourToBrushConverter"/>
+        <domain:MetadataManagerColourToHexConverter x:Key="ColourToHexConverter"/>
+        <domain:ColourToAvaloniaColorConverter x:Key="ColourToAvaloniaColorConverter"/>
+    </local:SingleRunMappingTool.Resources>
+    <Grid RowDefinitions="*,Auto">
+        <Grid Grid.Row="0" RowDefinitions="Auto,*,Auto">
+            <StackPanel Grid.Row="0" Orientation="Horizontal">
+                <TextBlock FontSize="32" FontWeight="Bold" Foreground="{DynamicResource MaterialPrimaryMidBrush}" Text="Combo Colour Studio"/>
+                <icons:MaterialIcon Kind="HelpCircle" Width="24" Height="24" Margin="10 0 0 4" VerticalAlignment="Bottom"
+                                    Foreground="{DynamicResource MaterialSecondaryMidBrush}"
+                                    ToolTip.Tip="With Combo Colour Studio you can easily customize the combo colours of your beatmap. AKA colour haxing.&#x0a;You define colored sections much like how you use timing points in the osu! editor. Just add a new colour point and define the sequence of combo colours.&#x0a;You can also define 'burst' colour points which only work for one combo, so you can emphasize specific patterns using colour.&#x0a;You can get started by adding a combo colour using the plus on the bottom left or by importing combo colours from an existing map. The combo colours can be edited using the HEX value boxes.&#x0a;Add a colour point by clicking on the plus on the bottom right. Edit the colour sequence with the plus and minus buttons in each row."/>
+            </StackPanel>
+
+            <Grid Grid.Row="1" RowDefinitions="Auto,*" Margin="0 10 0 0">
+                <Grid Grid.Row="0" ColumnDefinitions="120,10,120,10,*" Margin="12 0 0 0">
+                    <TextBlock Grid.Column="0" Text="Offset" FontWeight="Bold" Opacity="0.7"/>
+                    <TextBlock Grid.Column="2" Text="Mode" FontWeight="Bold" Opacity="0.7"/>
+                    <TextBlock Grid.Column="4" Text="Colour Sequence" FontWeight="Bold" Opacity="0.7"/>
+                </Grid>
+                <ListBox Grid.Row="1" ItemsSource="{Binding Project.ColourPoints}" SelectionMode="Multiple">
+                    <ListBox.Styles>
+                        <Style Selector="ListBoxItem">
+                            <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
+                        </Style>
+                    </ListBox.Styles>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnDefinitions="120,10,120,10,*,Auto,Auto">
+                                <TextBox Grid.Column="0" Text="{Binding Time, Converter={StaticResource TimeToStringConverter}}"/>
+                                <ComboBox Grid.Column="2" ItemsSource="{Binding ColourPointModes}" SelectedItem="{Binding Mode}"/>
+                                <ItemsControl Grid.Column="4" ItemsSource="{Binding ColourSequence}" VerticalAlignment="Center">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <icons:MaterialIcon Kind="Circle" Width="24" Height="24" ToolTip.Tip="{Binding Name}"
+                                                                Foreground="{Binding Color, Converter={StaticResource ColourToBrushConverter}}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Button Grid.Column="5" Margin="5 0 5 0" VerticalAlignment="Center"
+                                        Command="{Binding AddCommand}" CommandParameter="{Binding $self}"
+                                        ToolTip.Tip="Add a new colour.">
+                                    <icons:MaterialIcon Kind="Plus" Width="24" Height="24"/>
+                                </Button>
+                                <Button Grid.Column="6" Margin="0 0 5 0" VerticalAlignment="Center"
+                                        Command="{Binding RemoveCommand}"
+                                        ToolTip.Tip="Remove last colour.">
+                                    <icons:MaterialIcon Kind="Minus" Width="24" Height="24"/>
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+
+            <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+                <Grid Grid.Column="0" RowDefinitions="Auto,Auto">
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                        <StackPanel Grid.Column="0" VerticalAlignment="Top" Orientation="Horizontal">
+                            <Border Background="{DynamicResource MaterialCardBackgroundBrush}" CornerRadius="5" Padding="5">
+                                <ItemsControl ItemsSource="{Binding Project.ComboColours}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel Orientation="Horizontal" Spacing="5"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Padding="0" Width="35" Height="35" CornerRadius="18" Background="Transparent" ToolTip.Tip="{Binding Name}">
+                                                <Button.Flyout>
+                                                    <Flyout>
+                                                        <ColorView Color="{Binding Color, Mode=TwoWay, Converter={StaticResource ColourToAvaloniaColorConverter}}" IsAlphaEnabled="False" IsAlphaVisible="False" />
+                                                    </Flyout>
+                                                </Button.Flyout>
+                                                <Ellipse Width="35" Height="35" Fill="{Binding Color, Converter={StaticResource ColourToBrushConverter}}"/>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+                            <Button VerticalAlignment="Center" Margin="10 5 5 5" Command="{Binding Project.AddComboCommand}"
+                                    ToolTip.Tip="Add a new combo colour.">
+                                <icons:MaterialIcon Kind="Plus" Width="24" Height="24"/>
+                            </Button>
+                            <Button VerticalAlignment="Center" Margin="5" Command="{Binding Project.RemoveComboCommand}"
+                                    ToolTip.Tip="Remove last combo colour.">
+                                <icons:MaterialIcon Kind="Minus" Width="24" Height="24"/>
+                            </Button>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal">
+                            <Button VerticalAlignment="Center" Margin="5" Command="{Binding Project.AddColourPointCommand}"
+                                    ToolTip.Tip="Add a new colour point.">
+                                <icons:MaterialIcon Kind="Plus" Width="24" Height="24"/>
+                            </Button>
+                            <Button VerticalAlignment="Center" Margin="5" Command="{Binding Project.RemoveColourPointCommand}"
+                                    ToolTip.Tip="Remove selected colour points or last colour point.">
+                                <icons:MaterialIcon Kind="Minus" Width="24" Height="24"/>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Grid.Row="1" Background="{DynamicResource MaterialCardBackgroundBrush}" CornerRadius="5" Padding="2" Margin="0 10 5 5" VerticalAlignment="Bottom" HorizontalAlignment="Stretch">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Import colours" Click="ImportColoursButton_OnClick" Margin="5 0 5 0" VerticalAlignment="Center"
+                                    ToolTip.Tip="Import combo colours from a beatmap."/>
+                            <Button Content="Import colorhax" Click="ImportColourHaxButton_OnClick" Margin="5 0 20 0" VerticalAlignment="Center"
+                                    ToolTip.Tip="Import colour haxing from a beatmap and populate the colour points."/>
+
+                            <TextBox Classes="labeled" Width="120" Margin="10 0 10 5"
+                                     assists:TextFieldAssist.Label="Max burst length"
+                                     ToolTip.Tip="Determines the maximum combo size for burst combos. Combos longer than this value can't get a colour from burst colour points."
+                                     Text="{Binding Project.MaxBurstLength}"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <Button Grid.Column="1" Width="56" Height="56" CornerRadius="28" Margin="10"
+                        VerticalAlignment="Bottom" HorizontalAlignment="Right"
+                        IsEnabled="{Binding $parent[local:SingleRunMappingTool].CanRun}"
+                        Click="Start_Click"
+                        ToolTip.Tip="Run this tool.">
+                    <icons:MaterialIcon Kind="Play" Width="36" Height="36"/>
+                </Button>
+            </Grid>
+        </Grid>
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+            <TextBlock Grid.Column="0" Text="Made by OliBomby" FontWeight="Bold" Opacity="0.58" VerticalAlignment="Bottom"/>
+            <ProgressBar Grid.Column="1" Value="{Binding $parent[local:SingleRunMappingTool].Progress}" Margin="20 0" Height="20"/>
+        </Grid>
+    </Grid>
+</local:SingleRunMappingTool>

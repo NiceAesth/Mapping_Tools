@@ -572,7 +572,7 @@ namespace Mapping_Tools.Viewmodels {
         private static bool IsHotkeyDown(Hotkey hotkey) {
             if (hotkey == null)
                 return false;
-            if (!Keyboard.IsKeyDown(hotkey.Key))
+            if (!Keyboard.IsKeyDown(hotkey.Key.ToWpfKey()))
                 return false;
             if (hotkey.Modifiers.HasFlag(ModifierKeys.Alt) != (Keyboard.IsKeyDown(Key.LeftAlt) || Keyboard.IsKeyDown(Key.RightAlt)))
                 return false;

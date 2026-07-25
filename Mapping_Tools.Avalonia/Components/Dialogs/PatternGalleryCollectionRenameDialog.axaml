@@ -1,0 +1,18 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:assists="clr-namespace:Material.Styles.Assists;assembly=Material.Styles"
+        x:Class="Mapping_Tools.Components.Dialogs.PatternGalleryCollectionRenameDialog"
+        Title="Rename collection"
+        Width="380" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="16" Spacing="16">
+    <TextBox Classes="labeled" assists:TextFieldAssist.Label="New name" Text="{Binding NewName}"
+             ToolTip.Tip="The new name for the collection."/>
+    <TextBox Classes="labeled" assists:TextFieldAssist.Label="New directory name" Text="{Binding NewFolderName}"
+             ToolTip.Tip="The new name for the collection's directory in the Pattern Files directory."/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Classes="Flat" Click="Cancel_Click" Content="CANCEL"/>
+      <Button Classes="Flat" Click="Accept_Click" Content="OK" IsDefault="True"/>
+    </StackPanel>
+  </StackPanel>
+</Window>

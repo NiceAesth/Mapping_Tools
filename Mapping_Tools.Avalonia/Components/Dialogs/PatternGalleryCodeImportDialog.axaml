@@ -1,0 +1,31 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:assists="clr-namespace:Material.Styles.Assists;assembly=Material.Styles"
+        xmlns:domain="clr-namespace:Mapping_Tools.Components.Domain"
+        x:Class="Mapping_Tools.Components.Dialogs.PatternGalleryCodeImportDialog"
+        Title="Add pattern from code"
+        Width="480" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <Window.Resources>
+    <domain:PatternGalleryDoubleToStringConverter x:Key="D2SConverter"/>
+  </Window.Resources>
+  <StackPanel Margin="16" Spacing="12">
+    <TextBox Classes="labeled" assists:TextFieldAssist.Label="Name" Text="{Binding Name}"
+             ToolTip.Tip="The name for the pattern."/>
+    <TextBox Classes="labeled" assists:TextFieldAssist.Label="Hit objects" Text="{Binding HitObjects}"
+             AcceptsReturn="True" Height="100" TextWrapping="NoWrap"
+             ToolTip.Tip="The hit objects for the pattern."/>
+    <TextBox Classes="labeled" assists:TextFieldAssist.Label="Timing points" Text="{Binding TimingPoints}"
+             AcceptsReturn="True" Height="100" TextWrapping="NoWrap"
+             ToolTip.Tip="The timing points for the pattern. Tip: Include a redline so timing scaling works during export."/>
+    <TextBox Classes="labeled" assists:TextFieldAssist.Label="Global SV"
+             Text="{Binding GlobalSv, Converter={StaticResource D2SConverter}}"
+             ToolTip.Tip="The global slider multiplier for the pattern."/>
+    <ComboBox ItemsSource="{Binding GameModes}" SelectedItem="{Binding GameMode}"
+              ToolTip.Tip="The game mode for the pattern."/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Classes="Flat" Click="Cancel_Click" Content="CANCEL"/>
+      <Button Classes="Flat" Click="Accept_Click" Content="ADD" IsDefault="True"/>
+    </StackPanel>
+  </StackPanel>
+</Window>

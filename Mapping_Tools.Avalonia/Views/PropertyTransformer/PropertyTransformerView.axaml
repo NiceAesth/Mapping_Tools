@@ -1,0 +1,197 @@
+<views:SingleRunMappingTool xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:views="clr-namespace:Mapping_Tools.Views"
+             xmlns:assists="clr-namespace:Material.Styles.Assists;assembly=Material.Styles"
+             xmlns:controls="clr-namespace:Material.Styles.Controls;assembly=Material.Styles"
+             xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             mc:Ignorable="d"
+             d:DesignHeight="700" d:DesignWidth="900"
+             x:Class="Mapping_Tools.Views.PropertyTransformer.PropertyTransformerView">
+    <Grid RowDefinitions="Auto,*,Auto">
+        <Grid Grid.Row="0">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock FontSize="32" FontWeight="Bold" Foreground="{DynamicResource MaterialPrimaryMidBrush}" Text="Property Transformer" />
+                <icons:MaterialIcon Kind="HelpCircle" Width="24" Height="24" Margin="10" VerticalAlignment="Bottom"
+                                    Foreground="{DynamicResource MaterialSecondaryMidBrush}"
+                                    ToolTip.Tip="Multiply and add to properties of all the timingpoints, hitobjects, bookmarks and storyboarded samples of the current map.&#x0a;The new value is the old value times the multiplier plus the offset. The multiplier is the left textbox and the offset is the right textbox. The multiplier gets done first.&#x0a;Resulting values get rounded if they have to be integer." />
+            </StackPanel>
+        </Grid>
+        <Grid Grid.Row="1" Margin="0 10 0 0" ColumnDefinitions="470,*">
+            <StackPanel Grid.Column="0">
+                <controls:Card Margin="0 10 0 0" HorizontalAlignment="Left">
+                    <StackPanel>
+                        <TextBlock Text="Timing points" FontWeight="Bold" Margin="0 0 0 8" />
+                        <StackPanel Orientation="Horizontal" Margin="0 2">
+                            <TextBlock Text="Offset" MinWidth="150" VerticalAlignment="Center" />
+                            <TextBlock Text="x " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding TimingpointOffsetMultiplierString, UpdateSourceTrigger=LostFocus}" />
+                            <TextBlock Text=" + " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding TimingpointOffsetOffsetString, UpdateSourceTrigger=LostFocus}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0 2">
+                            <TextBlock Text="BPM" MinWidth="150" VerticalAlignment="Center" />
+                            <TextBlock Text="x " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding TimingpointBpmMultiplierString, UpdateSourceTrigger=LostFocus}" />
+                            <TextBlock Text=" + " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding TimingpointBpmOffsetString, UpdateSourceTrigger=LostFocus}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0 2">
+                            <TextBlock Text="Slider Velocity" MinWidth="150" VerticalAlignment="Center" />
+                            <TextBlock Text="x " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding TimingpointSvMultiplierString, UpdateSourceTrigger=LostFocus}" />
+                            <TextBlock Text=" + " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding TimingpointSvOffsetString, UpdateSourceTrigger=LostFocus}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0 2">
+                            <TextBlock Text="Custom index" MinWidth="150" VerticalAlignment="Center" />
+                            <TextBlock Text="x " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding TimingpointIndexMultiplierString, UpdateSourceTrigger=LostFocus}" />
+                            <TextBlock Text=" + " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding TimingpointIndexOffsetString, UpdateSourceTrigger=LostFocus}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0 2">
+                            <TextBlock Text="Volume" MinWidth="150" VerticalAlignment="Center" />
+                            <TextBlock Text="x " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding TimingpointVolumeMultiplierString, UpdateSourceTrigger=LostFocus}" />
+                            <TextBlock Text=" + " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding TimingpointVolumeOffsetString, UpdateSourceTrigger=LostFocus}" />
+                        </StackPanel>
+                    </StackPanel>
+                </controls:Card>
+
+                <controls:Card Margin="0 10 0 0" HorizontalAlignment="Left">
+                    <StackPanel>
+                        <TextBlock Text="Storyboard" FontWeight="Bold" Margin="0 0 0 8" />
+                        <StackPanel Orientation="Horizontal" Margin="0 2">
+                            <TextBlock Text="Event time" MinWidth="150" VerticalAlignment="Center" />
+                            <TextBlock Text="x " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding SbEventTimeMultiplierString, UpdateSourceTrigger=LostFocus}" />
+                            <TextBlock Text=" + " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding SbEventTimeOffsetString, UpdateSourceTrigger=LostFocus}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0 2">
+                            <TextBlock Text="Sample time" MinWidth="150" VerticalAlignment="Center" />
+                            <TextBlock Text="x " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding SbSampleTimeMultiplierString, UpdateSourceTrigger=LostFocus}" />
+                            <TextBlock Text=" + " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding SbSampleTimeOffsetString, UpdateSourceTrigger=LostFocus}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0 2">
+                            <TextBlock Text="Sample volume" MinWidth="150" VerticalAlignment="Center" />
+                            <TextBlock Text="x " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding SbSampleVolumeMultiplierString, UpdateSourceTrigger=LostFocus}" />
+                            <TextBlock Text=" + " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding SbSampleVolumeOffsetString, UpdateSourceTrigger=LostFocus}" />
+                        </StackPanel>
+                    </StackPanel>
+                </controls:Card>
+
+                <controls:Card Margin="0 10 0 0" HorizontalAlignment="Left">
+                    <StackPanel>
+                        <TextBlock Text="Other" FontWeight="Bold" Margin="0 0 0 8" />
+                        <StackPanel Orientation="Horizontal" Margin="0 2">
+                            <TextBlock Text="Hitobject time" MinWidth="150" VerticalAlignment="Center" />
+                            <TextBlock Text="x " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding HitObjectTimeMultiplierString, UpdateSourceTrigger=LostFocus}" />
+                            <TextBlock Text=" + " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding HitObjectTimeOffsetString, UpdateSourceTrigger=LostFocus}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0 2">
+                            <TextBlock Text="Hitobject volume" MinWidth="150" VerticalAlignment="Center" />
+                            <TextBlock Text="x " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding HitObjectVolumeMultiplierString, UpdateSourceTrigger=LostFocus}" />
+                            <TextBlock Text=" + " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding HitObjectVolumeOffsetString, UpdateSourceTrigger=LostFocus}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0 2">
+                            <TextBlock Text="Bookmark time" MinWidth="150" VerticalAlignment="Center" />
+                            <TextBlock Text="x " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding BookmarkTimeMultiplierString, UpdateSourceTrigger=LostFocus}" />
+                            <TextBlock Text=" + " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding BookmarkTimeOffsetString, UpdateSourceTrigger=LostFocus}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0 2">
+                            <TextBlock Text="Break time" MinWidth="150" VerticalAlignment="Center" />
+                            <TextBlock Text="x " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding BreakTimeMultiplierString, UpdateSourceTrigger=LostFocus}" />
+                            <TextBlock Text=" + " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding BreakTimeOffsetString, UpdateSourceTrigger=LostFocus}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0 2">
+                            <TextBlock Text="Video time" MinWidth="150" VerticalAlignment="Center" />
+                            <TextBlock Text="x " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding VideoTimeMultiplierString, UpdateSourceTrigger=LostFocus}" />
+                            <TextBlock Text=" + " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding VideoTimeOffsetString, UpdateSourceTrigger=LostFocus}" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0 2">
+                            <TextBlock Text="Preview time" MinWidth="150" VerticalAlignment="Center" />
+                            <TextBlock Text="x " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding PreviewTimeMultiplierString, UpdateSourceTrigger=LostFocus}" />
+                            <TextBlock Text=" + " VerticalAlignment="Center" />
+                            <TextBox MinWidth="120" Text="{Binding PreviewTimeOffsetString, UpdateSourceTrigger=LostFocus}" />
+                        </StackPanel>
+                    </StackPanel>
+                </controls:Card>
+
+                <StackPanel Orientation="Horizontal" Margin="0 10 0 0">
+                    <ToggleSwitch IsChecked="{Binding SyncTimeFields}" Margin="5 0 0 0"
+                                  ToolTip.Tip="Enable this to synchronize the fields of all time-related elements." />
+                    <TextBlock Text="Synchronize time fields" VerticalAlignment="Center" Margin="5 0 0 0"
+                               ToolTip.Tip="Enable this to synchronize the fields of all time-related elements." />
+                    <Button Margin="100 0 0 0" Width="40" Height="40" CornerRadius="20"
+                            Command="{Binding ResetCommand}"
+                            ToolTip.Tip="Reset all multipliers and offsets.">
+                        <icons:MaterialIcon Kind="Rocket" Width="24" Height="24" />
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Margin="0 10 0 0">
+                <CheckBox Content="Clip properties" HorizontalAlignment="Left"
+                          IsChecked="{Binding ClipProperties}"
+                          ToolTip.Tip="Clips the parameters to stay within bounds. (Volume: 5-100 etc)" />
+                <CheckBox Content="Enable filters" HorizontalAlignment="Left"
+                          IsChecked="{Binding EnableFilters}"
+                          ToolTip.Tip="Enable filtering to control which objects get transformed." />
+                <StackPanel IsVisible="{Binding EnableFilters}">
+                    <TextBox Classes="labeled" Width="259" HorizontalAlignment="Left" Margin="0 5 0 0"
+                             assists:TextFieldAssist.Label="Whitelist"
+                             Text="{Binding MatchFilterString, UpdateSourceTrigger=LostFocus}"
+                             ToolTip.Tip="Parameters must match this value to be eligible for change." />
+                    <TextBox Classes="labeled" Width="259" HorizontalAlignment="Left" Margin="0 5 0 0"
+                             assists:TextFieldAssist.Label="Blacklist"
+                             Text="{Binding UnmatchFilterString, UpdateSourceTrigger=LostFocus}"
+                             ToolTip.Tip="Parameters must NOT match this value to be eligible for change." />
+                    <StackPanel Orientation="Horizontal" Margin="0 5 0 0">
+                        <TextBox Classes="labeled" MinWidth="120"
+                                 assists:TextFieldAssist.Label="Start time"
+                                 Text="{Binding MinTimeFilterString, UpdateSourceTrigger=LostFocus}"
+                                 ToolTip.Tip="Minimum time in milliseconds of the object for the parameters to be changed." />
+                        <TextBlock Text=" to " VerticalAlignment="Center" />
+                        <TextBox Classes="labeled" MinWidth="120"
+                                 assists:TextFieldAssist.Label="End time"
+                                 Text="{Binding MaxTimeFilterString, UpdateSourceTrigger=LostFocus}"
+                                 ToolTip.Tip="Maximum time in milliseconds of the object for the parameters to be changed." />
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+
+            <Button Grid.Column="1" Width="56" Height="56" CornerRadius="28" Margin="10"
+                    VerticalAlignment="Bottom" HorizontalAlignment="Right"
+                    IsEnabled="{Binding $parent[views:SingleRunMappingTool].CanRun}"
+                    Click="Start_Click"
+                    ToolTip.Tip="Run this tool.">
+                <icons:MaterialIcon Kind="Play" Width="36" Height="36" />
+            </Button>
+        </Grid>
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,*">
+            <TextBlock Grid.Column="0" VerticalAlignment="Bottom" Text="Made by OliBomby" FontWeight="Bold" Opacity="0.58" />
+            <ProgressBar Grid.Column="1" Margin="20 0" Height="20"
+                         Minimum="0" Maximum="100"
+                         Value="{Binding $parent[views:SingleRunMappingTool].Progress}" />
+        </Grid>
+    </Grid>
+</views:SingleRunMappingTool>

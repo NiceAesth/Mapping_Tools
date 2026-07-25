@@ -11,7 +11,7 @@
              xmlns:viewmodels="clr-namespace:Mapping_Tools.Viewmodels"
              xmlns:options="clr-namespace:Mapping_Tools.Classes.Tools.TumourGenerating.Options"
              xmlns:domain2="clr-namespace:Mapping_Tools.Classes.Tools.TumourGenerating.Domain"
-             xmlns:enums="clr-namespace:Mapping_Tools.Classes.Tools.TumourGenerating.Enums"
+             xmlns:enums="clr-namespace:Mapping_Tools.Classes.Tools.TumourGenerating.Enums;assembly=Mapping_Tools.Core"
              d:DataContext="{d:DesignInstance Type=viewmodels:TumourGeneratorVm}"
              mc:Ignorable="d"
              x:Name="This"

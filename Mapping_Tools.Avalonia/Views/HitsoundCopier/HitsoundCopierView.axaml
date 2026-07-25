@@ -1,0 +1,140 @@
+<local:SingleRunMappingTool xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:Mapping_Tools.Views"
+             xmlns:domain="clr-namespace:Mapping_Tools.Components.Domain"
+             xmlns:assists="clr-namespace:Material.Styles.Assists;assembly=Material.Styles"
+             xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             mc:Ignorable="d"
+             d:DesignHeight="650" d:DesignWidth="760"
+             x:Class="Mapping_Tools.Views.HitsoundCopier.HitsoundCopierView">
+    <local:SingleRunMappingTool.Resources>
+        <domain:HitsoundMapPathStringToCountStringConverter x:Key="MapPathStringToCountStringConverter"/>
+        <domain:HitsoundDoubleToStringConverter x:Key="DoubleToStringConverter"/>
+        <domain:HitsoundIntToStringConverter x:Key="IntToStringConverter"/>
+        <domain:HitsoundBeatDivisorArrayToStringConverter x:Key="BeatDivisorArrayToStringConverter"/>
+    </local:SingleRunMappingTool.Resources>
+    <Grid RowDefinitions="*,Auto">
+        <Grid Grid.Row="0">
+            <StackPanel Margin="0 0 0 100">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock FontSize="32" FontWeight="Bold" Foreground="{DynamicResource MaterialPrimaryMidBrush}" Text="Hitsound Copier"/>
+                    <icons:MaterialIcon Kind="HelpCircle" Width="24" Height="24" Margin="10 0 0 4" VerticalAlignment="Bottom"
+                                        Foreground="{DynamicResource MaterialSecondaryMidBrush}"
+                                        ToolTip.Tip="Copies hitsounds from A to B.&#x0a;There are 2 modes. First mode is overwrite everything. This will basically first remove the hitsounds from the map you're copying to and then copy the hitsounds.&#x0a;Second mode is copying only the defined hitsounds. A defined hitsound is when there is something there in the map you're copying from. This mode will copy over all the hitsounds from the map you're copying from. Anything in the map you're copying to that has not been defined in the map you're copying from will not change. For instance muted sliderends will remain there."/>
+                </StackPanel>
+
+                <Grid Margin="0 20 0 0" ColumnDefinitions="*,Auto,5,Auto">
+                    <TextBox Classes="labeled" Grid.Column="0" Name="BeatmapFromBox" Margin="0 0 5 0" Text="{Binding PathFrom}"
+                             assists:TextFieldAssist.Label="Copy hitsounds from"
+                             ToolTip.Tip="Hitsounds get copied from this map."/>
+                    <Button Grid.Column="1" Cursor="Hand" Command="{Binding ImportLoadCommand}" Background="Transparent" BorderThickness="0" VerticalAlignment="Bottom"
+                            ToolTip.Tip="Fetch the selected beatmap from your osu! client.">
+                        <icons:MaterialIcon Width="30" Height="30" Kind="RestoreFromTrash" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                    </Button>
+                    <Button Grid.Column="3" Cursor="Hand" Command="{Binding ImportBrowseCommand}" Background="Transparent" BorderThickness="0" VerticalAlignment="Bottom"
+                            ToolTip.Tip="Select beatmaps with File Explorer.">
+                        <icons:MaterialIcon Width="30" Height="30" Kind="Folder" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                    </Button>
+                </Grid>
+                <Grid Margin="0 10 0 0" ColumnDefinitions="*,Auto,Auto,5,Auto">
+                    <TextBox Classes="labeled" Grid.Column="0" Name="BeatmapToBox" Margin="0 0 5 0" Text="{Binding PathTo}"
+                             assists:TextFieldAssist.Label="Copy hitsounds to"
+                             ToolTip.Tip="Hitsounds get copied to these maps. You can input multiple maps separated with '|'."/>
+                    <TextBlock Grid.Column="1" Margin="3 0 5 8" FontStyle="Italic" VerticalAlignment="Bottom"
+                               ToolTip.Tip="Multiple beatmaps can be inputted in this field. Separate the paths with the '|' character."
+                               Text="{Binding #BeatmapToBox.Text, Converter={StaticResource MapPathStringToCountStringConverter}}"/>
+                    <Button Grid.Column="2" Cursor="Hand" Command="{Binding ExportLoadCommand}" Background="Transparent" BorderThickness="0" VerticalAlignment="Bottom"
+                            ToolTip.Tip="Fetch the selected beatmap from your osu! client.">
+                        <icons:MaterialIcon Width="30" Height="30" Kind="RestoreFromTrash" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                    </Button>
+                    <Button Grid.Column="4" Cursor="Hand" Command="{Binding ExportBrowseCommand}" Background="Transparent" BorderThickness="0" VerticalAlignment="Bottom"
+                            ToolTip.Tip="Select beatmaps with File Explorer.">
+                        <icons:MaterialIcon Width="30" Height="30" Kind="Folder" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                    </Button>
+                </Grid>
+                <ComboBox Name="CopyModeBox" Margin="0 20 0 0" SelectedIndex="{Binding CopyMode}" Cursor="Hand"
+                          ToolTip.Tip="'Overwrite everything' works like traditional hitsound copiers and 'Overwrite only defined' will only copy over hitsounds from the source beatmap and keep all the other hitsounds intact.">
+                    <ComboBoxItem Content="Overwrite everything" Cursor="Hand"/>
+                    <ComboBoxItem Content="Overwrite only defined" Cursor="Hand"/>
+                </ComboBox>
+                <TextBox Classes="labeled" Name="LeniencyBox" Margin="0 10 0 0"
+                         Text="{Binding TemporalLeniency, Converter={StaticResource DoubleToStringConverter}}"
+                         assists:TextFieldAssist.Label="Temporal leniency"
+                         ToolTip.Tip="This field specifies how many milliseconds two objects can be from eachother while still copying hitsounds. This helps if your beatmaps are not perfectly aligned."/>
+                <CheckBox Name="CopyHitsoundsBox" IsChecked="{Binding CopyHitsounds}" Content="Copy hitsounds" Margin="0 10 0 0" HorizontalAlignment="Left"
+                          ToolTip.Tip="Copy hitsounds from circles, slider heads/repeats/ends, spinner ends, and hold note heads."/>
+                <CheckBox Name="CopyBodyBox" IsChecked="{Binding CopyBodyHitsounds}" Content="Copy sliderbody hitsounds" HorizontalAlignment="Left"
+                          ToolTip.Tip="Copy hitsounds from sliderbodies."/>
+                <CheckBox Name="CopySamplesetBox" IsChecked="{Binding CopySampleSets}" Content="Copy samplesets" HorizontalAlignment="Left"
+                          ToolTip.Tip="Copy sample sets."/>
+                <CheckBox Name="CopyVolumeBox" IsChecked="{Binding CopyVolumes}" Content="Copy volumes" HorizontalAlignment="Left"
+                          ToolTip.Tip="Copy volumes."/>
+                <CheckBox Name="AlwaysPreserve5VolumeBox" IsChecked="{Binding AlwaysPreserve5Volume}" Content="Always preserve 5% volume" Margin="20 0 0 0" HorizontalAlignment="Left"
+                          ToolTip.Tip="Objects in the target beatmap with 5% volume will always stay at 5% volume regardless of the copying mode."
+                          IsVisible="{Binding #CopyVolumeBox.IsChecked}"/>
+                <CheckBox Name="CopyStoryboardedSamplesBox" IsChecked="{Binding CopyStoryboardedSamples}" Content="Copy storyboarded samples" HorizontalAlignment="Left"
+                          ToolTip.Tip="Copy sound sample events from the storyboard."/>
+                <CheckBox Name="IgnoreHitsoundSatisfiedSamplesBox" IsChecked="{Binding IgnoreHitsoundSatisfiedSamples}" HorizontalAlignment="Left"
+                          Content="Ignore samples satisfied by hitsounds" Margin="20 0 0 0"
+                          ToolTip.Tip="Don't copy storyboarded samples that are already played by the hitsounds. You can use this if you like to have the storyboard play missing hitsounds."
+                          IsVisible="{Binding #CopyStoryboardedSamplesBox.IsChecked}"/>
+                <CheckBox IsChecked="{Binding IgnoreWheneverHitsound}" HorizontalAlignment="Left"
+                          Content="Ignore samples whenever there is any hitsound" Margin="20 0 0 0"
+                          ToolTip.Tip="Don't copy storyboarded samples whenever a hitsound is played. You can use this if you like to have the storyboard play missing hitsounds and hitsounds may be mixed."
+                          IsVisible="{Binding #CopyStoryboardedSamplesBox.IsChecked}"/>
+                <CheckBox IsChecked="{Binding CopyToSliderTicks}" Content="Copy to slider ticks" HorizontalAlignment="Left"
+                          IsEnabled="{Binding SmartCopyModeSelected}"
+                          ToolTip.Tip="With this option enabled, Hitsound Copier will try to assign custom samples to slider ticks when there is no other object to copy hitsounds to. New sample files will be generated which you'll have to put in your mapset folder. Only works for 'Overwrite only defined' copy mode."/>
+                <CheckBox IsChecked="{Binding CopyToSliderSlides}" Content="Copy to slider slides" HorizontalAlignment="Left"
+                          IsEnabled="{Binding SmartCopyModeSelected}"
+                          ToolTip.Tip="With this option enabled, Hitsound Copier will try to assign custom samples to slider slides when there is no other object to copy hitsounds to. New sample files will be generated which you'll have to put in your mapset folder. Only works for 'Overwrite only defined' copy mode."/>
+                <TextBox Classes="labeled" Text="{Binding StartIndex, Converter={StaticResource IntToStringConverter}, ConverterParameter=100}"
+                         Margin="0 0 0 5"
+                         ToolTip.Tip="Starting sample set index for generating new slidertick and sliderslide samples."
+                         assists:TextFieldAssist.Label="Start index"
+                         IsVisible="{Binding StartIndexBoxVisible}"
+                         IsEnabled="{Binding SmartCopyModeSelected}"/>
+                <CheckBox Name="MuteSliderendBox" IsChecked="{Binding MuteSliderends}" Content="Mute sliderends" HorizontalAlignment="Left"
+                          ToolTip.Tip="Automatically mute slider ends or spinner ends which have no hitsounds in the source beatmap and follow these extra criteria."/>
+                <StackPanel IsVisible="{Binding #MuteSliderendBox.IsChecked}">
+                    <TextBlock FontSize="14" Margin="0 10 0 0" Text="Sliderend muting filter:"/>
+                    <Grid ColumnDefinitions="Auto,5,Auto,5,*">
+                        <TextBox Classes="labeled" Grid.Column="0" Text="{Binding BeatDivisors, Converter={StaticResource BeatDivisorArrayToStringConverter}}"
+                                 MinWidth="100" FontSize="14"
+                                 assists:TextFieldAssist.Label="All beat divisors"
+                                 ToolTip.Tip="Input ALL the used beat divisors here separated with commas. Example: 1/4, 1/12, 1/7, 4/5, 0.13435622499"/>
+                        <TextBox Classes="labeled" Grid.Column="2" Text="{Binding MutedDivisors, Converter={StaticResource BeatDivisorArrayToStringConverter}}"
+                                 MinWidth="100" FontSize="14"
+                                 assists:TextFieldAssist.Label="Muted beat divisors"
+                                 ToolTip.Tip="Input ALL the mutable beat divisors here separated with commas. Example: 1/4, 1/12, 1/7, 4/5, 0.13435622499"/>
+                        <TextBox Classes="labeled" Grid.Column="4" Name="MutedMinLengthBox"
+                                 assists:TextFieldAssist.Label="Minimum duration"
+                                 Text="{Binding MinLength, Converter={StaticResource DoubleToStringConverter}}"
+                                 ToolTip.Tip="Minimum duration of slider in beats to be eligible for sliderend muting. Use this to not accidentally mute kicksliders."/>
+                    </Grid>
+                    <TextBlock FontSize="14" Margin="0 10 0 0" Text="Muted config:"/>
+                    <Grid ColumnDefinitions="*,5,90">
+                        <TextBox Grid.Column="0" Name="MutedCustomIndexBox"
+                                 Text="{Binding MutedIndex, Converter={StaticResource IntToStringConverter}, ConverterParameter=-1}"
+                                 ToolTip.Tip="Custom index of the muted sliderend. Leave as -1 for no change."/>
+                        <ComboBox Grid.Column="2" Name="MutedSampleSetBox" SelectedItem="{Binding MutedSampleSet}" Cursor="Hand"
+                                  ToolTip.Tip="Sampleset of the muted sliderend." ItemsSource="{Binding MutedSampleSets}"/>
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+            <Button Width="56" Height="56" CornerRadius="28" Margin="10"
+                    VerticalAlignment="Bottom" HorizontalAlignment="Right"
+                    IsEnabled="{Binding $parent[local:SingleRunMappingTool].CanRun}"
+                    Click="Start_Click"
+                    ToolTip.Tip="Run this tool.">
+                <icons:MaterialIcon Kind="Play" Width="36" Height="36"/>
+            </Button>
+        </Grid>
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+            <TextBlock Grid.Column="0" Text="Made by OliBomby" FontWeight="Bold" Opacity="0.58" VerticalAlignment="Bottom"/>
+            <ProgressBar Grid.Column="1" Value="{Binding $parent[local:SingleRunMappingTool].Progress}" Margin="20 0" Height="20"/>
+        </Grid>
+    </Grid>
+</local:SingleRunMappingTool>

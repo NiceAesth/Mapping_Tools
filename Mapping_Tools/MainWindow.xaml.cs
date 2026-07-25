@@ -57,6 +57,20 @@ namespace Mapping_Tools {
                 AppCommon = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
                 AppDataPath = Path.Combine(AppCommon, "Mapping Tools");
                 ExportPath = Path.Combine(AppDataPath, "Exports");
+                CorePaths.AppCommon = AppCommon;
+                CorePaths.AppDataPath = AppDataPath;
+                CorePaths.ExportPath = ExportPath;
+                CoreMessages.ShowError = (message, caption) => MessageBox.Show(message, caption);
+                CoreMessages.ShowWarning = (message, caption) => MessageBox.Show(message, caption);
+                CoreMessages.ShowInfo = (message, caption) => MessageBox.Show(message, caption);
+                CoreMessages.ShowOkCancel = (message, caption) => (CoreMessageResult) MessageBox.Show(message, caption, MessageBoxButton.OKCancel);
+                CoreMessages.ShowYesNo = (message, caption) => (CoreMessageResult) MessageBox.Show(message, caption, MessageBoxButton.YesNo);
+                CoreMessages.ShowYesNoCancel = (message, caption) => (CoreMessageResult) MessageBox.Show(message, caption, MessageBoxButton.YesNoCancel);
+                CoreMessages.QueueMessage = message => MessageQueue.Enqueue(message);
+                CoreDialogs.SaveProjectDialog = IOHelper.SaveProjectDialog;
+                CoreDialogs.LoadProjectDialog = IOHelper.LoadProjectDialog;
+                CoreDialogs.GetCurrentBeatmap = IOHelper.GetCurrentBeatmap;
+                CoreDialogs.ForceReloadEditor = ListenerManager.ForceReloadEditor;
                 HttpClient = new HttpClient();
                 HttpClient.DefaultRequestHeaders.Add("user-agent", "Mapping Tools");
 
@@ -72,7 +86,7 @@ namespace Mapping_Tools {
                 MainSnackbar.MessageQueue = MessageQueue;
 
                 if (SettingsManager.Settings.MainWindowRestoreBounds.HasValue) {
-                    SetToRect(SettingsManager.Settings.MainWindowRestoreBounds.Value);
+                    SetToRect(SettingsManager.Settings.MainWindowRestoreBounds.Value.ToWpfRect());
                 }
 
                 SetFullscreen(SettingsManager.Settings.MainWindowMaximized);
@@ -214,7 +228,17 @@ namespace Mapping_Tools {
                 if (ViewModel.View is MappingTool mt) {
                     mt.Dispose();
                 }
-                SettingsManager.UpdateSettings();
+                SettingsManager.Settings.MainWindowMaximized = WindowState == WindowState.Maximized;
+                if (WindowState == WindowState.Maximized) {
+                    SettingsManager.Settings.MainWindowRestoreBounds = RestoreBounds.ToRect2();
+                } else {
+                    SettingsManager.Settings.MainWindowRestoreBounds = new Rect(new Point(
+                        Left,
+                        Top
+                        ), new Vector(
+                        Width,
+                        Height)).ToRect2();
+                }
                 SettingsManager.WriteToJson();
             }
             AutoUpdateOnClose();
@@ -325,7 +349,7 @@ namespace Mapping_Tools {
                         await Task.Run(() => BackupManager.LoadMapBackup(backupPaths[0], paths[0], false));
                     } catch (BeatmapIncompatibleException ex) {
                         var exResult = ex.Show();
-                        if (exResult == MessageBoxResult.Cancel) {
+                        if (exResult == CoreMessageResult.Cancel) {
                             return;
                         }
 

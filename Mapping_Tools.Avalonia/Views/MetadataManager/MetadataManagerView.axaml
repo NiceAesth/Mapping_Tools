@@ -1,0 +1,173 @@
+<local:SingleRunMappingTool xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:Mapping_Tools.Views"
+             xmlns:domain="clr-namespace:Mapping_Tools.Components.Domain"
+             xmlns:assists="clr-namespace:Material.Styles.Assists;assembly=Material.Styles"
+             xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             mc:Ignorable="d"
+             d:DesignHeight="650" d:DesignWidth="760"
+             x:Class="Mapping_Tools.Views.MetadataManager.MetadataManagerView">
+    <local:SingleRunMappingTool.Resources>
+        <domain:MetadataManagerTimeToStringConverter x:Key="TimeToStringConverter"/>
+        <domain:MetadataManagerColourToBrushConverter x:Key="ColourToBrushConverter"/>
+        <domain:MetadataManagerColourToHexConverter x:Key="ColourToHexConverter"/>
+        <domain:ColourToAvaloniaColorConverter x:Key="ColourToAvaloniaColorConverter"/>
+        <domain:MetadataManagerMapPathStringToCountStringConverter x:Key="MapPathStringToCountStringConverter"/>
+    </local:SingleRunMappingTool.Resources>
+    <Grid RowDefinitions="*,Auto">
+        <Grid Grid.Row="0">
+            <Grid RowDefinitions="Auto,*,Auto">
+                <StackPanel Grid.Row="0" Orientation="Horizontal">
+                    <TextBlock FontSize="32" FontWeight="Bold" Foreground="{DynamicResource MaterialPrimaryMidBrush}" Text="Metadata Manager"/>
+                    <icons:MaterialIcon Kind="HelpCircle" Width="24" Height="24" Margin="10 0 0 4" VerticalAlignment="Bottom"
+                                        Foreground="{DynamicResource MaterialSecondaryMidBrush}"
+                                        ToolTip.Tip="To save you the time of editing metadata on every individual difficulty, edit metadata in this tool and copy it to multiple diffs anytime.&#x0a;You can also import metadata from beatmaps, so you can copy metadata from A to B.&#x0a;Save and load metadata configurations, so you can work on multiple mapsets without hassle."/>
+                </StackPanel>
+
+                <ScrollViewer Grid.Row="1" Margin="0 0 40 0" VerticalScrollBarVisibility="Visible">
+                    <StackPanel Margin="0 0 20 0">
+                        <Grid Margin="0 20 0 0" ColumnDefinitions="*,Auto,5,Auto,5,Auto">
+                            <TextBox Classes="labeled" Grid.Column="0" Margin="0 0 5 0" Text="{Binding ImportPath}"
+                                     assists:TextFieldAssist.Label="Import metadata from"
+                                     ToolTip.Tip="Beatmap to import metadata from. This is optional."/>
+                            <Button Grid.Column="1" Command="{Binding ImportLoadCommand}" Background="Transparent" BorderThickness="0" VerticalAlignment="Bottom"
+                                    ToolTip.Tip="Fetch the selected beatmap from your osu! client.">
+                                <icons:MaterialIcon Width="30" Height="30" Kind="RestoreFromTrash" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                            </Button>
+                            <Button Grid.Column="3" Command="{Binding ImportBrowseCommand}" Background="Transparent" BorderThickness="0" VerticalAlignment="Bottom"
+                                    ToolTip.Tip="Select beatmaps with File Explorer.">
+                                <icons:MaterialIcon Width="30" Height="30" Kind="Folder" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                            </Button>
+                            <Button Grid.Column="5" Command="{Binding ImportCommand}" VerticalAlignment="Bottom" Content="Import metadata"
+                                    ToolTip.Tip="Import metadata from the specified beatmap. This is optional."/>
+                        </Grid>
+                        <Grid Margin="0 10 0 0" ColumnDefinitions="*,Auto,Auto,5,Auto">
+                            <TextBox Classes="labeled" Grid.Column="0" Name="BeatmapToBox" Margin="0 0 5 0" Text="{Binding ExportPath}"
+                                     assists:TextFieldAssist.Label="Export metadata to"
+                                     ToolTip.Tip="Beatmap(s) to export the metadata to. You can input multiple map paths seperated by '|'."/>
+                            <TextBlock Grid.Column="1" Margin="3 15 5 0" FontStyle="Italic" VerticalAlignment="Center"
+                                       ToolTip.Tip="Multiple beatmaps can be inputted in this field. Separate the paths with the '|' character."
+                                       Text="{Binding #BeatmapToBox.Text, Converter={StaticResource MapPathStringToCountStringConverter}}"/>
+                            <Button Grid.Column="2" Command="{Binding ExportLoadCommand}" Background="Transparent" BorderThickness="0" VerticalAlignment="Bottom"
+                                    ToolTip.Tip="Fetch the selected beatmap from your osu! client.">
+                                <icons:MaterialIcon Width="30" Height="30" Kind="RestoreFromTrash" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                            </Button>
+                            <Button Grid.Column="4" Command="{Binding ExportBrowseCommand}" Background="Transparent" BorderThickness="0" VerticalAlignment="Bottom"
+                                    ToolTip.Tip="Select beatmaps with File Explorer.">
+                                <icons:MaterialIcon Width="30" Height="30" Kind="Folder" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                            </Button>
+                        </Grid>
+
+                        <Border Height="1" Background="{DynamicResource MaterialDividerBrush}" Margin="0 6 0 6"/>
+
+                        <Grid ColumnDefinitions="150,10,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                            <TextBlock Grid.Column="0" Grid.Row="0" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center" Text="Artist"/>
+                            <TextBlock Grid.Column="0" Grid.Row="1" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center" Text="Romanised Artist"/>
+                            <TextBlock Grid.Column="0" Grid.Row="2" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center" Text="Title"/>
+                            <TextBlock Grid.Column="0" Grid.Row="3" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center" Text="Romanised Title"/>
+                            <TextBlock Grid.Column="0" Grid.Row="4" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center" Text="Beatmap Creator"/>
+                            <TextBlock Grid.Column="0" Grid.Row="5" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center" Text="Source"/>
+                            <TextBlock Grid.Column="0" Grid.Row="6" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center" Text="Tags"/>
+                            <TextBlock Grid.Column="0" Grid.Row="8" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Center" Text="Preview Time"/>
+                            <TextBlock Grid.Column="0" Grid.Row="9" FontWeight="Bold" HorizontalAlignment="Right" VerticalAlignment="Top" Text="Colours" Margin="0 10 0 0"/>
+
+                            <TextBox Grid.Column="2" Grid.Row="0" Margin="0 0" Text="{Binding Artist}"/>
+                            <TextBox Grid.Column="2" Grid.Row="1" Margin="0 0" Text="{Binding RomanisedArtist}"/>
+                            <TextBox Grid.Column="2" Grid.Row="2" Margin="0 0" Text="{Binding Title}"/>
+                            <TextBox Grid.Column="2" Grid.Row="3" Margin="0 0" Text="{Binding RomanisedTitle}"/>
+                            <TextBox Grid.Column="2" Grid.Row="4" Margin="0 0" Text="{Binding BeatmapCreator}"/>
+                            <TextBox Grid.Column="2" Grid.Row="5" Margin="0 0" Text="{Binding Source}"/>
+                            <TextBox Grid.Column="2" Grid.Row="6" Margin="0 2" TextWrapping="Wrap" Text="{Binding Tags}"/>
+
+                            <StackPanel Grid.Column="2" Grid.Row="7" Orientation="Horizontal" Spacing="20" Margin="0 5">
+                                <CheckBox Content="Remove duplicate tags" IsChecked="{Binding DoRemoveDuplicateTags}"/>
+                                <CheckBox Content="Reset beatmap IDs" IsChecked="{Binding ResetIds}"
+                                          ToolTip.Tip="Reset the BeatmapID and BeatmapSetID on all beatmaps. This might fix the 'The beatmap you're trying to submit isn't yours!' issue."/>
+                            </StackPanel>
+
+                            <TextBox Grid.Column="2" Grid.Row="8" Margin="0 0" Text="{Binding PreviewTime, Converter={StaticResource TimeToStringConverter}, ConverterParameter=-1}"/>
+
+                            <StackPanel Grid.Column="2" Grid.Row="9">
+                                <ToggleSwitch Name="ComboColourToggle" HorizontalAlignment="Left" Margin="0 10 0 10" IsChecked="{Binding UseComboColours}"
+                                              ToolTip.Tip="Choose to export combo colours. You can disable this to have different colours between maps."/>
+                                <StackPanel IsEnabled="{Binding #ComboColourToggle.IsChecked}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Border Background="{DynamicResource MaterialCardBackgroundBrush}" CornerRadius="5" Padding="5">
+                                            <ItemsControl ItemsSource="{Binding ComboColours}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel Orientation="Horizontal" Spacing="5"/>
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Button Padding="0" Width="35" Height="35" CornerRadius="18" Background="Transparent">
+                                                            <Button.Flyout>
+                                                                <Flyout>
+                                                                    <ColorView Color="{Binding Color, Mode=TwoWay, Converter={StaticResource ColourToAvaloniaColorConverter}}" IsAlphaEnabled="False" IsAlphaVisible="False" />
+                                                                </Flyout>
+                                                            </Button.Flyout>
+                                                            <Ellipse Width="35" Height="35" Fill="{Binding Color, Converter={StaticResource ColourToBrushConverter}}"/>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </Border>
+                                        <Button VerticalAlignment="Bottom" Margin="5" Command="{Binding AddCommand}" ToolTip.Tip="Add a new combo colour.">
+                                            <icons:MaterialIcon Kind="Plus" Width="24" Height="24"/>
+                                        </Button>
+                                        <Button VerticalAlignment="Bottom" Margin="5" Command="{Binding RemoveCommand}" ToolTip.Tip="Remove last combo colour.">
+                                            <icons:MaterialIcon Kind="Minus" Width="24" Height="24"/>
+                                        </Button>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0 10 0 0">
+                                        <Border Background="{DynamicResource MaterialCardBackgroundBrush}" CornerRadius="5" Padding="5">
+                                            <ItemsControl ItemsSource="{Binding SpecialColours}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <StackPanel Orientation="Horizontal" Spacing="10" Margin="0 2">
+                                                            <TextBox Width="202" Text="{Binding Name}"
+                                                                     ToolTip.Tip="Special colour name. Some example keywords are 'SliderTrackOverride' and 'SliderBorder'."/>
+                                                            <Ellipse Width="35" Height="35" Fill="{Binding Color, Converter={StaticResource ColourToBrushConverter}}"/>
+                                                            <TextBox Classes="labeled" Width="90" Text="{Binding Color, Converter={StaticResource ColourToHexConverter}}"
+                                                                     assists:TextFieldAssist.Label="HEX value"/>
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </Border>
+                                        <Button VerticalAlignment="Bottom" Margin="5" Command="{Binding AddSpecialCommand}" ToolTip.Tip="Add a new special colour.">
+                                            <icons:MaterialIcon Kind="Plus" Width="24" Height="24"/>
+                                        </Button>
+                                        <Button VerticalAlignment="Bottom" Margin="5" Command="{Binding RemoveSpecialCommand}" ToolTip.Tip="Remove last special colour.">
+                                            <icons:MaterialIcon Kind="Minus" Width="24" Height="24"/>
+                                        </Button>
+                                    </StackPanel>
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <StackPanel Grid.Row="2">
+                    <TextBlock Text="Beatmap file name can not be over 255 characters long." Foreground="Red" Margin="10" IsVisible="{Binding BeatmapFileNameOverflowError}"/>
+                    <TextBlock Text="Tags can have at most 100 words and 1024 characters." Foreground="Red" Margin="10" IsVisible="{Binding TagsOverflowError}"/>
+                </StackPanel>
+            </Grid>
+
+            <Button Width="56" Height="56" CornerRadius="28" Margin="10"
+                    VerticalAlignment="Bottom" HorizontalAlignment="Right"
+                    IsEnabled="{Binding $parent[local:SingleRunMappingTool].CanRun}"
+                    Click="Start_Click"
+                    ToolTip.Tip="Run this tool.">
+                <icons:MaterialIcon Kind="Play" Width="36" Height="36"/>
+            </Button>
+        </Grid>
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+            <TextBlock Grid.Column="0" Text="Made by OliBomby" FontWeight="Bold" Opacity="0.58" VerticalAlignment="Bottom"/>
+            <ProgressBar Grid.Column="1" Value="{Binding $parent[local:SingleRunMappingTool].Progress}" Margin="20 0" Height="20"/>
+        </Grid>
+    </Grid>
+</local:SingleRunMappingTool>

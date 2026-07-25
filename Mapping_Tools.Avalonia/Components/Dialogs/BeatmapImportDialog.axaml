@@ -1,0 +1,26 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:assists="clr-namespace:Material.Styles.Assists;assembly=Material.Styles"
+        xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+        x:Class="Mapping_Tools.Components.Dialogs.BeatmapImportDialog"
+        Title="Import beatmap"
+        Width="380" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="16" Spacing="16">
+    <Grid ColumnDefinitions="*,Auto,Auto">
+      <TextBox Classes="labeled" Grid.Column="0" assists:TextFieldAssist.Label="Path" Text="{Binding Path}" VerticalAlignment="Bottom" />
+      <Button Grid.Column="1" Classes="Flat" Margin="8,0,0,0" VerticalAlignment="Bottom" Click="BeatmapLoad_Click"
+              ToolTip.Tip="Fetch the selected beatmap from your osu! client">
+        <icons:MaterialIcon Width="24" Height="24" Kind="RestoreAlert" Foreground="{DynamicResource MaterialPrimaryMidBrush}" />
+      </Button>
+      <Button Grid.Column="2" Classes="Flat" Margin="4,0,0,0" VerticalAlignment="Bottom" Click="BeatmapBrowse_Click"
+              ToolTip.Tip="Select beatmaps with a file browser">
+        <icons:MaterialIcon Width="24" Height="24" Kind="Folder" Foreground="{DynamicResource MaterialPrimaryMidBrush}" />
+      </Button>
+    </Grid>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Classes="Flat" Click="Cancel_Click" Content="CANCEL" />
+      <Button Classes="Flat" Click="Accept_Click" Content="IMPORT" IsDefault="True" />
+    </StackPanel>
+  </StackPanel>
+</Window>

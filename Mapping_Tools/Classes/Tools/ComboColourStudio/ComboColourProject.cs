@@ -54,7 +54,7 @@ namespace Mapping_Tools.Classes.Tools.ComboColourStudio {
                 if (ComboColours.Count >= 8) return;
                 ComboColours.Add(ComboColours.Count > 0
                     ? new SpecialColour(ComboColours[ComboColours.Count - 1].Color, $"Combo{ComboColours.Count + 1}")
-                    : new SpecialColour(Colors.White, $"Combo{ComboColours.Count + 1}"));
+                    : new SpecialColour(Colour.White, $"Combo{ComboColours.Count + 1}"));
             });
 
             RemoveComboCommand = new CommandImplementation(_ => {

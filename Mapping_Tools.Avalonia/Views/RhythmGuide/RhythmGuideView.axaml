@@ -1,0 +1,84 @@
+<local:SingleRunMappingTool xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:Mapping_Tools.Views"
+             xmlns:domain="clr-namespace:Mapping_Tools.Components.Domain"
+             xmlns:assists="clr-namespace:Material.Styles.Assists;assembly=Material.Styles"
+             xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             mc:Ignorable="d"
+             d:DesignHeight="650" d:DesignWidth="760"
+             x:Class="Mapping_Tools.Views.RhythmGuide.RhythmGuideView">
+    <local:SingleRunMappingTool.Resources>
+        <domain:RhythmGuideStringArrayToStringConverter x:Key="Sa2SConverter"/>
+        <domain:RhythmGuideMapPathStringToCountStringConverter x:Key="MapPathStringToCountStringConverter"/>
+    </local:SingleRunMappingTool.Resources>
+    <Grid RowDefinitions="*,Auto">
+        <Grid Grid.Row="0">
+            <StackPanel Margin="0 0 120 0">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock FontSize="32" FontWeight="Bold" Foreground="{DynamicResource MaterialPrimaryMidBrush}" Text="Rhythm Guide"/>
+                    <icons:MaterialIcon Kind="HelpCircle" Width="24" Height="24" Margin="10 0 0 4" VerticalAlignment="Bottom"
+                                        Foreground="{DynamicResource MaterialSecondaryMidBrush}"
+                                        ToolTip.Tip="Make a beatmap with circles from the rhythm of multiple maps, so you have a reference for hitsounding.&#x0a;You can add the circles to an existing map or make a new map with the circles.&#x0a;Use the browse button to choose multiple maps at the same time."/>
+                </StackPanel>
+
+                <Grid Margin="0 20 0 0" ColumnDefinitions="*,Auto,Auto,5,Auto">
+                    <TextBox Classes="labeled" Grid.Column="0" Name="ImportPathBox" Text="{Binding GuideGeneratorArgs.Paths, Converter={StaticResource Sa2SConverter}}"
+                             assists:TextFieldAssist.Label="Copy rhythm from"
+                             ToolTip.Tip="Beatmap(s) to import rhythm from. You can input multiple beatmap paths seperated by '|'."/>
+                    <TextBlock Grid.Column="1" Margin="3 15 5 0" FontStyle="Italic"
+                               ToolTip.Tip="Multiple beatmaps can be inputted in this field. Separate the paths with the '|' character."
+                               Text="{Binding #ImportPathBox.Text, Converter={StaticResource MapPathStringToCountStringConverter}}"/>
+                    <Button Grid.Column="2" Cursor="Hand" Command="{Binding ImportLoadCommand}" Background="Transparent" BorderThickness="0" Padding="0" VerticalAlignment="Bottom"
+                            ToolTip.Tip="Fetch the selected beatmap from your osu! client.">
+                        <icons:MaterialIcon Width="30" Height="30" Kind="RestoreFromTrash" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                    </Button>
+                    <Button Grid.Column="4" Cursor="Hand" Command="{Binding ImportBrowseCommand}" Background="Transparent" BorderThickness="0" Padding="0" VerticalAlignment="Bottom"
+                            ToolTip.Tip="Select beatmaps with File Explorer.">
+                        <icons:MaterialIcon Width="30" Height="30" Kind="Folder" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                    </Button>
+                </Grid>
+                <Grid Margin="0 10 0 0" ColumnDefinitions="*,Auto,5,Auto">
+                    <TextBox Classes="labeled" Grid.Column="0" Text="{Binding GuideGeneratorArgs.ExportPath}" Margin="0 0 5 0"
+                             assists:TextFieldAssist.Label="Copy rhythm to"
+                             ToolTip.Tip="Where to save the rhythm guide map. Can also be an existing beatmap."/>
+                    <Button Grid.Column="1" Cursor="Hand" Command="{Binding ExportLoadCommand}" Background="Transparent" BorderThickness="0" Padding="0" VerticalAlignment="Bottom"
+                            ToolTip.Tip="Fetch the selected beatmap from your osu! client.">
+                        <icons:MaterialIcon Width="30" Height="30" Kind="RestoreFromTrash" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                    </Button>
+                    <Button Grid.Column="3" Cursor="Hand" Command="{Binding ExportBrowseCommand}" Background="Transparent" BorderThickness="0" Padding="0" VerticalAlignment="Bottom"
+                            ToolTip.Tip="Select beatmaps with File Explorer.">
+                        <icons:MaterialIcon Width="30" Height="30" Kind="Folder" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                    </Button>
+                </Grid>
+                <ComboBox SelectedItem="{Binding GuideGeneratorArgs.ExportMode}" ItemsSource="{Binding ExportModes}"
+                          Width="300" HorizontalAlignment="Left" Margin="0 10 0 0"
+                          ToolTip.Tip="Choose to either generate a completely new map or add the rhythm guide onto what's already in the map in the export field."/>
+                <ComboBox SelectedItem="{Binding GuideGeneratorArgs.OutputGameMode}" ItemsSource="{Binding ExportGameModes}"
+                          Width="300" HorizontalAlignment="Left" Margin="0 10 0 0"
+                          ToolTip.Tip="The game mode of the rhythm guide. Only works in NewMap mode."/>
+                <TextBox Classes="labeled" Text="{Binding GuideGeneratorArgs.OutputName}"
+                         Margin="0 10 0 0" Width="300" HorizontalAlignment="Left"
+                         assists:TextFieldAssist.Label="Export map diff name"
+                         ToolTip.Tip="The difficulty name of the rhythm guide. Only works in NewMap mode."/>
+                <CheckBox IsChecked="{Binding GuideGeneratorArgs.NcEverything}" HorizontalAlignment="Left"
+                          Margin="0 30 0 0" Content="NC everything"/>
+                <ComboBox SelectedItem="{Binding GuideGeneratorArgs.SelectionMode}" ItemsSource="{Binding SelectionModes}"
+                          Width="300" HorizontalAlignment="Left" Margin="0 10 0 0"
+                          ToolTip.Tip="Select which events should be included in the rhythm guide map."/>
+            </StackPanel>
+            <Button Width="56" Height="56" CornerRadius="28" Margin="10"
+                    VerticalAlignment="Bottom" HorizontalAlignment="Right"
+                    IsEnabled="{Binding $parent[local:SingleRunMappingTool].CanRun}"
+                    Click="Start_Click"
+                    ToolTip.Tip="Run this tool.">
+                <icons:MaterialIcon Kind="Play" Width="36" Height="36"/>
+            </Button>
+        </Grid>
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+            <TextBlock Grid.Column="0" Text="Made by OliBomby" FontWeight="Bold" Opacity="0.58" VerticalAlignment="Bottom"/>
+            <ProgressBar Grid.Column="1" Value="{Binding $parent[local:SingleRunMappingTool].Progress}" Margin="20 0" Height="20"/>
+        </Grid>
+    </Grid>
+</local:SingleRunMappingTool>

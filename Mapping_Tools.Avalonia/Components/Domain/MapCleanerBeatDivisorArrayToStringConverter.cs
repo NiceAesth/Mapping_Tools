@@ -1,0 +1,64 @@
+using System;
+using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
+using Avalonia.Data;
+using Avalonia.Data.Converters;
+using Mapping_Tools.Classes.BeatmapHelper;
+using Mapping_Tools.Classes.BeatmapHelper.BeatDivisors;
+using Mapping_Tools.Classes.SystemTools;
+
+namespace Mapping_Tools.Components.Domain {
+    public class MapCleanerBeatDivisorArrayToStringConverter : IValueConverter {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture) {
+            if (value is not IBeatDivisor[] beatDivisors) return string.Empty;
+
+            var builder = new StringBuilder();
+            bool first = true;
+            foreach (var beatDivisor in beatDivisors) {
+                if (!first) {
+                    builder.Append(", ");
+                }
+
+                switch (beatDivisor) {
+                    case RationalBeatDivisor rbd:
+                        builder.Append($"{rbd.Numerator.ToInvariant()}/{rbd.Denominator.ToInvariant()}");
+                        break;
+                    case IrrationalBeatDivisor ibd:
+                        builder.Append(ibd.GetValue().ToInvariant());
+                        break;
+                }
+
+                first = false;
+            }
+
+            return builder.ToString();
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) {
+            if (value is not string str) return Array.Empty<IBeatDivisor>();
+
+            var vals = str.Split(',');
+            var beatDivisors = new IBeatDivisor[vals.Length];
+
+            for (int i = 0; i < vals.Length; i++) {
+                var val = vals[i];
+
+                if (Regex.IsMatch(val, "^[\\s]*[1-9][0-9]*[\\s]*/[\\s]*[1-9][0-9]*[\\s]*$")) {
+                    var ndSplit = val.Split('/');
+                    beatDivisors[i] = new RationalBeatDivisor(int.Parse(ndSplit[0], CultureInfo.InvariantCulture),
+                                                            int.Parse(ndSplit[1], CultureInfo.InvariantCulture));
+                } else {
+                    var valid = TypeConverters.TryParseDouble(val, out double doubleValue);
+                    if (valid && doubleValue > 0) {
+                        beatDivisors[i] = new IrrationalBeatDivisor(doubleValue);
+                    } else {
+                        return BindingOperations.DoNothing;
+                    }
+                }
+            }
+
+            return beatDivisors;
+        }
+    }
+}

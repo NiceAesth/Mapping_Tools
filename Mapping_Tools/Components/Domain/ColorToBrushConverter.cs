@@ -2,6 +2,8 @@
 using System.Globalization;
 using System.Windows.Data;
 using System.Windows.Media;
+using Mapping_Tools.Classes;
+using Mapping_Tools.Classes.MathUtil;
 
 namespace Mapping_Tools.Components.Domain
 {
@@ -24,6 +26,10 @@ namespace Mapping_Tools.Components.Domain
             {
                 return new SolidColorBrush(color);
             }
+            if (value is Colour colour)
+            {
+                return new SolidColorBrush(colour.ToMediaColor());
+            }
             return Binding.DoNothing;
         }
 
@@ -39,9 +45,9 @@ namespace Mapping_Tools.Components.Domain
         {
             if (value is SolidColorBrush brush)
             {
-                return brush.Color;
+                return targetType == typeof(Colour) ? brush.Color.ToColour() : brush.Color;
             }
-            return default(Color);
+            return targetType == typeof(Colour) ? default(Colour) : default(Color);
         }
     }
 }

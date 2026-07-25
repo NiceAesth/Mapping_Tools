@@ -12,6 +12,7 @@
     <ApplicationIcon>Data\mt_icon.ico</ApplicationIcon>
     <Platforms>AnyCPU;x86;x64</Platforms>
     <RootNamespace>Mapping_Tools</RootNamespace>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
@@ -54,7 +55,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Mapping_Tools.Core\Mapping_Tools.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Reference Include="..\lib\EditorReader.dll">
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="..\lib\MTIPC.dll">
       <Private>true</Private>
     </Reference>
     <Reference Include="NonInvasiveKeyboardHookLibrary.Core">

@@ -1,0 +1,48 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="450" d:DesignWidth="800"
+             x:Class="Mapping_Tools.Views.Standard.StandardView">
+    <Grid RowDefinitions="*,Auto,0.6*" ColumnDefinitions="*,Auto,Auto">
+        <Grid Grid.Row="0" Grid.Column="0" RowDefinitions="Auto,*">
+            <TextBlock Grid.Row="0" FontSize="32" Foreground="{DynamicResource MaterialPrimaryMidBrush}" Text="Get started" />
+            <ItemsControl Grid.Row="1" Margin="0 10 0 0">
+                <TextBlock Margin="0 4" TextWrapping="Wrap" Text="0. Set the correct path to your Songs folder in the [Preferences]." />
+                <TextBlock Margin="0 4" TextWrapping="Wrap" Text="1. Select a beatmap [File] -&gt; [Open beatmap/Open current beatmap] to select a file from your system OR the current in-game selected beatmap." />
+                <TextBlock Margin="0 4" TextWrapping="Wrap" Text="2. Select a tool that you want to use from the navigation menu. (Ctrl+K)" />
+                <TextBlock Margin="0 4" TextWrapping="Wrap" Text="3. Configure your tool. To find out what specific things do, read the tooltips by hovering over them." />
+                <TextBlock Margin="0 4" TextWrapping="Wrap" Text="4. Click the run button in the bottom right to run the program." />
+                <TextBlock Margin="0 4" TextWrapping="Wrap" Text="5. Reload your beatmap WITHOUT SAVING by either leaving and re-entering the editor or pressing Ctrl+L, Enter." />
+                <TextBlock Margin="0 4" TextWrapping="Wrap" Text="6. If you run into issues, consult the FAQ over on the [About] -&gt; [Website]." />
+            </ItemsControl>
+        </Grid>
+
+        <Border Grid.Row="0" Grid.Column="1" Margin="10" Width="1" Background="{DynamicResource MaterialDividerBrush}" />
+
+        <Image Grid.Row="0" Grid.Column="2"
+               Source="avares://Mapping_Tools.Avalonia/Assets/mt_logo_256.png"
+               Width="256" Height="256"
+               VerticalAlignment="Center"
+               Margin="20" />
+
+        <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Margin="10" Height="1" Background="{DynamicResource MaterialDividerBrush}" />
+
+        <Grid Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" RowDefinitions="Auto,*">
+            <TextBlock Grid.Row="0" FontSize="32" Foreground="{DynamicResource MaterialPrimaryMidBrush}" Text="Recent" />
+            <ListBox Grid.Row="1" Name="RecentList" Margin="0 10 0 0"
+                     DoubleTapped="RecentList_DoubleTapped"
+                     ToolTip.Tip="Double-click any selection of items to set them as the current beatmap.">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Grid.Column="0" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Grid.Column="1" Text="{Binding Date}" Margin="20 0 0 0" Opacity="0.6" />
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Grid>
+    </Grid>
+</UserControl>

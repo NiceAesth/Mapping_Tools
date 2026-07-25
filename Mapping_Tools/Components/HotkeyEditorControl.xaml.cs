@@ -1,4 +1,5 @@
-﻿using Mapping_Tools.Classes.SystemTools;
+﻿using Mapping_Tools.Classes;
+using Mapping_Tools.Classes.SystemTools;
 using System.Linq;
 using System.Windows;
 using System.Windows.Input;
@@ -50,7 +51,7 @@ namespace Mapping_Tools.Components {
             }
 
             // Set values
-            Hotkey = new Hotkey(key, modifiers);
+            Hotkey = new Hotkey(key.ToKeys(), modifiers.ToKeyModifiers());
         }
 
         private static bool IsOneOf(Key key, params Key[] keys) {

@@ -178,7 +178,7 @@ namespace Mapping_Tools.Classes.SystemTools {
                 KeyboardHookManager.UnregisterAll();
 
                 foreach (var ah in ActiveHotkeys.Values.Where(ah =>
-                    ah.Hotkey != null && ah.Action != null && ah.Hotkey.Key != Key.None))
+                    ah.Hotkey != null && ah.Action != null && ah.Hotkey.Key != Keys.None))
                 {
                     RegisterHotkey(ah.Hotkey, ah.Action);
                 }
@@ -191,7 +191,7 @@ namespace Mapping_Tools.Classes.SystemTools {
         private void RegisterHotkey(Hotkey hotkey, Action action)
         {
             if (hotkey != null)
-                KeyboardHookManager.RegisterHotkey(WindowsModifiersToOtherModifiers(hotkey.Modifiers), ResolveKey(hotkey.Key), action);
+                KeyboardHookManager.RegisterHotkey(WindowsModifiersToOtherModifiers(hotkey.Modifiers.ToWpfModifiers()), ResolveKey(hotkey.Key.ToWpfKey()), action);
             //Console.WriteLine($"Registered hotkey {hotkey.Modifiers}, {hotkey.Key}, {action}");
         }
 

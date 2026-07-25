@@ -1,0 +1,37 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:assists="clr-namespace:Material.Styles.Assists;assembly=Material.Styles"
+        xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+        xmlns:domain="clr-namespace:Mapping_Tools.Components.Domain"
+        x:Class="Mapping_Tools.Components.Dialogs.PatternGalleryFileImportDialog"
+        Title="Add pattern from file"
+        Width="420" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <Window.Resources>
+    <domain:PatternGalleryTimeToStringConverter x:Key="T2SConverter"/>
+  </Window.Resources>
+  <StackPanel Margin="16" Spacing="12">
+    <TextBox Classes="labeled" assists:TextFieldAssist.Label="Name" Text="{Binding Name}"
+             ToolTip.Tip="The name for the pattern."/>
+    <Grid ColumnDefinitions="*,Auto">
+      <TextBox Classes="labeled" Grid.Column="0" assists:TextFieldAssist.Label="Pattern file path" Text="{Binding FilePath}"
+               ToolTip.Tip="The path to the pattern file to import."/>
+      <Button Grid.Column="1" Classes="Flat" Margin="8,0,0,0" VerticalAlignment="Bottom" Click="Browse_Click"
+              ToolTip.Tip="Select a beatmap with a file browser">
+        <icons:MaterialIcon Width="24" Height="24" Kind="Folder" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+      </Button>
+    </Grid>
+    <TextBox Classes="labeled" assists:TextFieldAssist.Label="Filter" Text="{Binding Filter}"
+             ToolTip.Tip="Input an optional time code here. Example time code: 00:56:823 (1,2,1,2) - "/>
+    <TextBox Classes="labeled" assists:TextFieldAssist.Label="Start time"
+             Text="{Binding StartTime, Converter={StaticResource T2SConverter}, ConverterParameter=-1}"
+             ToolTip.Tip="Optional lower bound time. All objects before this time will be ignored."/>
+    <TextBox Classes="labeled" assists:TextFieldAssist.Label="End time"
+             Text="{Binding EndTime, Converter={StaticResource T2SConverter}, ConverterParameter=-1}"
+             ToolTip.Tip="Optional upper bound time. All objects after this time will be ignored."/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Classes="Flat" Click="Cancel_Click" Content="CANCEL"/>
+      <Button Classes="Flat" Click="Accept_Click" Content="ADD" IsDefault="True"/>
+    </StackPanel>
+  </StackPanel>
+</Window>

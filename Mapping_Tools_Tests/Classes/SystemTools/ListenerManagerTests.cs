@@ -9,7 +9,7 @@ namespace Mapping_Tools_Tests.Classes.SystemTools {
         public void RemoveActiveHotkeyTest() {
             var listenerManager = new ListenerManager();
 
-            listenerManager.AddActiveHotkey("testKey", new ActionHotkey(new Hotkey(Key.A, ModifierKeys.Alt), () => {}));
+            listenerManager.AddActiveHotkey("testKey", new ActionHotkey(new Hotkey(Keys.A, KeyModifiers.Alt), () => {}));
 
             Assert.IsTrue(listenerManager.ActiveHotkeys.ContainsKey("testKey"));
 

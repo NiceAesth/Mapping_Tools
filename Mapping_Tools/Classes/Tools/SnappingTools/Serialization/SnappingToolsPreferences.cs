@@ -220,11 +220,11 @@ namespace Mapping_Tools.Classes.Tools.SnappingTools.Serialization {
 
             generatorSettings = new Dictionary<Type, GeneratorSettings>();
 
-            snapHotkey = new Hotkey(Key.M, ModifierKeys.None);
-            selectHotkey = new Hotkey(Key.N, ModifierKeys.None);
-            lockHotkey = new Hotkey(Key.N, ModifierKeys.Shift);
-            inheritHotkey = new Hotkey(Key.N, ModifierKeys.Alt);
-            refreshHotkey = new Hotkey(Key.B, ModifierKeys.None);
+            snapHotkey = new Hotkey(Keys.M, KeyModifiers.None);
+            selectHotkey = new Hotkey(Keys.N, KeyModifiers.None);
+            lockHotkey = new Hotkey(Keys.N, KeyModifiers.Shift);
+            inheritHotkey = new Hotkey(Keys.N, KeyModifiers.Alt);
+            refreshHotkey = new Hotkey(Keys.B, KeyModifiers.None);
             offsetLeft = 0;
             offsetTop = 1;
             offsetRight = 0;

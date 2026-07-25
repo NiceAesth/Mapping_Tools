@@ -1,0 +1,32 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:assists="clr-namespace:Material.Styles.Assists;assembly=Material.Styles"
+        x:Class="Mapping_Tools.Components.Dialogs.PatternGalleryDetailsDialog"
+        Title="Pattern properties"
+        Width="420" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <StackPanel Margin="16" Spacing="12">
+    <TextBox Classes="labeled" assists:TextFieldAssist.Label="Name" Text="{Binding Name}"
+             ToolTip.Tip="The name of the pattern."/>
+    <Grid ColumnDefinitions="140,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+      <TextBlock Grid.Row="0" Grid.Column="0" Text="Creation time" FontWeight="Bold" Margin="0 0 0 6"/>
+      <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding CreationTime}"/>
+      <TextBlock Grid.Row="1" Grid.Column="0" Text="Time of last use" FontWeight="Bold" Margin="0 0 0 6"/>
+      <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding LastUsedTime}"/>
+      <TextBlock Grid.Row="2" Grid.Column="0" Text="Usage count" FontWeight="Bold" Margin="0 0 0 6"/>
+      <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding UseCount}"/>
+      <TextBlock Grid.Row="3" Grid.Column="0" Text="Object count" FontWeight="Bold" Margin="0 0 0 6"/>
+      <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding ObjectCount}"/>
+      <TextBlock Grid.Row="4" Grid.Column="0" Text="Duration" FontWeight="Bold" Margin="0 0 0 6"/>
+      <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Duration}"/>
+      <TextBlock Grid.Row="5" Grid.Column="0" Text="Beat length" FontWeight="Bold" Margin="0 0 0 6"/>
+      <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding BeatLength}"/>
+      <TextBlock Grid.Row="6" Grid.Column="0" Text="File name" FontWeight="Bold"/>
+      <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding FileName}" TextWrapping="Wrap"/>
+    </Grid>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8">
+      <Button Classes="Flat" Click="Cancel_Click" Content="CANCEL"/>
+      <Button Classes="Flat" Click="Accept_Click" Content="OK" IsDefault="True"/>
+    </StackPanel>
+  </StackPanel>
+</Window>

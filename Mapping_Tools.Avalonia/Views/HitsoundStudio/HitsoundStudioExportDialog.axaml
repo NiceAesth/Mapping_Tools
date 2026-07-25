@@ -1,0 +1,83 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:domain="clr-namespace:Mapping_Tools.Components.Domain"
+             xmlns:assists="clr-namespace:Material.Styles.Assists;assembly=Material.Styles"
+             xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="450" MaxWidth="500"
+             x:Class="Mapping_Tools.Views.HitsoundStudio.HitsoundStudioExportDialog">
+    <UserControl.Resources>
+        <domain:HitsoundDoubleToStringConverter x:Key="DoubleToStringConverter"/>
+        <domain:HitsoundIntToStringConverter x:Key="IntToStringConverter"/>
+    </UserControl.Resources>
+    <Grid Margin="16" RowDefinitions="*,Auto">
+        <ScrollViewer Grid.Row="0" MaxHeight="550" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0 6 0 0">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBox Classes="labeled" Grid.Column="0" Name="ExportFolderBox" Text="{Binding ExportFolder, Mode=TwoWay}" MinWidth="220" Margin="0 0 5 0"
+                             assists:TextFieldAssist.Label="Export folder"
+                             ToolTip.Tip="The folder to export the hitsound beatmap and hitsound samples to. Original items in this folder could be deleted."/>
+                    <Button Grid.Column="1" Name="ExportFolderBrowseButton" Cursor="Hand" Click="ExportFolderBrowseButton_OnClick"
+                            Background="Transparent" BorderThickness="0" VerticalAlignment="Bottom"
+                            ToolTip.Tip="Select folder with File Explorer.">
+                        <icons:MaterialIcon Width="30" Height="30" Kind="Folder" Foreground="{DynamicResource MaterialPrimaryMidBrush}"/>
+                    </Button>
+                </Grid>
+                <TextBox Classes="labeled" Name="HitsoundDiffNameBox" Text="{Binding HitsoundDiffName, Mode=TwoWay}" Margin="0 0 5 0"
+                         assists:TextFieldAssist.Label="Hitsound map name"
+                         ToolTip.Tip="The name of the exported hitsound beatmap."/>
+                <CheckBox Content="Export hitsound map" IsChecked="{Binding ExportMap}" Margin="0 15 0 0" HorizontalAlignment="Left"
+                          ToolTip.Tip="Check this to export the hitsound beatmap."/>
+                <CheckBox Content="Export hitsound samples" IsChecked="{Binding ExportSamples}" HorizontalAlignment="Left"
+                          IsVisible="{Binding SampleExportSettingsVisibility}"
+                          ToolTip.Tip="Check this to export the custom hitsound samples."/>
+                <CheckBox Content="Show results" IsChecked="{Binding ShowResults}" HorizontalAlignment="Left"
+                          ToolTip.Tip="Check this to see the resulting number of custom indices, hitsound samples, and index changes."/>
+                <CheckBox Content="Delete all files in export folder" IsChecked="{Binding DeleteAllInExportFirst}" HorizontalAlignment="Left"
+                          ToolTip.Tip="Check this to automatically delete all files in the export folder before exporting. When using this be sure there aren't any important files in your export folder."/>
+                <CheckBox Name="UsePreviousSampleSchemaBox" Content="Use previous sample schema" IsChecked="{Binding UsePreviousSampleSchema}" HorizontalAlignment="Left"
+                          ToolTip.Tip="Check this to use the same samples as the previous export."
+                          IsVisible="{Binding SampleExportSettingsVisibility}"/>
+                <CheckBox Content="Allow growth of previous sample schema" IsChecked="{Binding AllowGrowthPreviousSampleSchema}" HorizontalAlignment="Left"
+                          IsEnabled="{Binding #UsePreviousSampleSchemaBox.IsChecked}"
+                          IsVisible="{Binding SampleExportSettingsVisibility}"
+                          ToolTip.Tip="Alows expansion of the previous sample schema to always fit the need of the current export. If you dont check this, then the sample schema of this export needs to be a subset of the previous sample schema."/>
+                <ComboBox Margin="0 20 0 0" ItemsSource="{Binding HitsoundExportModes}" SelectedItem="{Binding HitsoundExportModeSetting}"
+                          ToolTip.Tip="Choose which format to export the hitsounds as. The 'Standard' option will generate hitsounds that can be copied to osu! standard beatmaps. The 'Coinciding' option combined with the osu! mania gamemode will export a lossless representation of the hitsound layers. The 'Midi' option will export a single MIDI file with all the MIDI information of the hitsound layers."/>
+                <TextBox Classes="labeled" Margin="0 5 0 0"
+                         Text="{Binding ZipLayersLeniency, Converter={StaticResource DoubleToStringConverter}}"
+                         assists:TextFieldAssist.Label="Note grouping leniency"
+                         ToolTip.Tip="Maximum time in millisecond that can be between two hitsounds while treated as being at the same time."
+                         IsVisible="{Binding StandardExtraSettingsVisibility}"/>
+                <TextBox Classes="labeled" Margin="0 5 5 0"
+                         Text="{Binding FirstCustomIndex, Converter={StaticResource IntToStringConverter}, ConverterParameter=1}"
+                         assists:TextFieldAssist.Label="First custom index"
+                         ToolTip.Tip="The index of the first custom index of custom indices that get generated."
+                         IsVisible="{Binding StandardExtraSettingsVisibility}"/>
+                <CheckBox Content="Add regular hitsounds" IsChecked="{Binding AddCoincidingRegularHitsounds}" Margin="0 5 0 0" HorizontalAlignment="Left"
+                          IsVisible="{Binding CoincidingExtraSettingsVisibility}"
+                          ToolTip.Tip="Check this to add whistles, claps, finishes, and samplesets ontop of the filename hitsounding used by coinciding export."/>
+                <CheckBox Content="Add green line volume" IsChecked="{Binding AddGreenLineVolumeToMidi}" Margin="0 5 0 0" HorizontalAlignment="Left"
+                          IsVisible="{Binding MidiExtraSettingsVisibility}"
+                          ToolTip.Tip="Check this to add a track to the MIDI with volume changes from timing points."/>
+                <ComboBox Margin="0 10 0 0" ItemsSource="{Binding HitsoundExportGameModes}" SelectedItem="{Binding HitsoundExportGameMode}"
+                          IsVisible="{Binding SampleExportSettingsVisibility}"
+                          ToolTip.Tip="Choose the gamemode for the exported hitsound map."/>
+                <ComboBox Margin="0 15 0 0" ItemsSource="{Binding SampleExportFormatDisplayNames}" SelectedItem="{Binding SingleSampleExportFormatDisplay}"
+                          IsVisible="{Binding SampleExportSettingsVisibility}"
+                          ToolTip.Tip="Choose the file format for exported sound samples. Default will match the encoding of the source files."/>
+                <ComboBox Margin="0 5 0 0" ItemsSource="{Binding SampleExportFormatDisplayNames}" SelectedItem="{Binding MixedSampleExportFormatDisplay}"
+                          IsVisible="{Binding SampleExportSettingsVisibility}"
+                          ToolTip.Tip="Choose the file format for mixed exported sound samples. Mixing only occurs in the Standard hitsound export mode."/>
+            </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel Orientation="Horizontal" Grid.Row="1"
+                    Margin="0 16 0 0" HorizontalAlignment="Center">
+            <Button IsDefault="True" Classes="Flat" Content="ACCEPT" Click="Accept_Click"/>
+            <Button IsCancel="True" Margin="8 0 0 0" Classes="Flat" Content="CANCEL" Click="Cancel_Click"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

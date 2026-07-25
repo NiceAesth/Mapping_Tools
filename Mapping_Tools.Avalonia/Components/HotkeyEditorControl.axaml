@@ -1,0 +1,16 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             d:DesignHeight="50" d:DesignWidth="300"
+             x:Name="UserControl"
+             x:Class="Mapping_Tools.Components.HotkeyEditorControl">
+    <TextBox Name="HotkeyTextBox"
+             HorizontalContentAlignment="Center"
+             VerticalContentAlignment="Center"
+             IsReadOnly="True"
+             IsUndoEnabled="False"
+             ContextFlyout="{x:Null}"
+             Text="{Binding Hotkey, ElementName=UserControl, Mode=OneWay, TargetNullValue='&lt; not set &gt;'}" />
+</UserControl>

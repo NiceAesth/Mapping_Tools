@@ -107,3 +107,55 @@ jobs:
             Mapping_Tools/bin/Release/net10.0-windows/win-x64/publish/release_x64.zip
             **/mapping_tools_installer_x86.exe
             **/mapping_tools_installer_x64.exe
+
+  build-avalonia:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Determine version from tag
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "Version: $version"
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Cache NuGet
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-avalonia-${{ hashFiles('**/*.csproj', '**/packages.lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-avalonia-
+
+      - name: Publish cross-platform builds
+        run: |
+          for rid in win-x64 linux-x64 osx-x64 osx-arm64; do
+            dotnet publish Mapping_Tools.Avalonia -c Release -r "$rid" --self-contained true \
+              -p:AssemblyVersion="${VERSION}" -p:FileVersion="${VERSION}" \
+              -o "publish/avalonia-$rid"
+          done
+
+      - name: Zip cross-platform builds
+        run: |
+          cd publish
+          for rid in win-x64 linux-x64 osx-x64 osx-arm64; do
+            (cd "avalonia-$rid" && zip -qr "../mapping_tools_avalonia_$rid.zip" .)
+          done
+
+      - name: Upload to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          files: |
+            publish/mapping_tools_avalonia_win-x64.zip
+            publish/mapping_tools_avalonia_linux-x64.zip
+            publish/mapping_tools_avalonia_osx-x64.zip
+            publish/mapping_tools_avalonia_osx-arm64.zip

@@ -1,0 +1,99 @@
+<local:SingleRunMappingTool xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:Mapping_Tools.Views"
+             xmlns:domain="clr-namespace:Mapping_Tools.Components.Domain"
+             xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             mc:Ignorable="d"
+             d:DesignHeight="700" d:DesignWidth="900"
+             x:Class="Mapping_Tools.Views.HitsoundPreviewHelper.HitsoundPreviewHelperView">
+    <local:SingleRunMappingTool.Resources>
+        <domain:HitsoundIntToStringConverter x:Key="I2SConverter"/>
+        <domain:HitsoundDoubleToStringConverter x:Key="D2SConverter"/>
+        <domain:HitsoundSampleSetToStringConverter x:Key="Ss2SConverter"/>
+        <domain:HitsoundHitsoundToStringConverter x:Key="Hs2SConverter"/>
+    </local:SingleRunMappingTool.Resources>
+    <Grid RowDefinitions="*,Auto">
+        <Grid Grid.Row="0">
+            <Grid RowDefinitions="Auto,Auto,*,Auto">
+                <StackPanel Orientation="Horizontal" Grid.Row="0">
+                    <TextBlock FontSize="32" FontWeight="Bold" Foreground="{DynamicResource MaterialPrimaryMidBrush}" Text="Hitsound Preview Helper"/>
+                    <icons:MaterialIcon Kind="HelpCircle" Width="24" Height="24" Margin="10 0 0 4" VerticalAlignment="Bottom"
+                                        Foreground="{DynamicResource MaterialSecondaryMidBrush}"
+                                        ToolTip.Tip="Hitsound Preview Helper helps by placing hitsounds on all the objects of the current map based on the positions of the objects. That way you can hear the hitsounds play while you hitsound without having to assign them manually and later import them to Hitsound Studio.&#x0a;This tool is meant to help a very specific hitsounding workflow. If you hitsound by placing circles on different parts on the screen and treat each position as a different layer of hitsounds. For example using a mania map and have each column represent a different sound."/>
+                    <icons:MaterialIcon Kind="LightningBoltCircle" Width="24" Height="24" Margin="0 0 10 4" VerticalAlignment="Bottom"
+                                        Foreground="{DynamicResource MaterialPrimaryLightBrush}"
+                                        ToolTip.Tip="This tool is compatible with QuickRun!"/>
+                </StackPanel>
+
+                <Grid Grid.Row="1" Margin="0 18 0 5" ColumnDefinitions="40,150,180,90,90,120,120,120,100">
+                    <CheckBox Grid.Column="0" IsChecked="{Binding IsAllItemsSelected}" HorizontalAlignment="Center"
+                              ToolTip.Tip="Select or deselect all hitsound zones."/>
+                    <TextBlock Grid.Column="1" Text="Name" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="2" Text="Filename" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="3" Text="X position" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="4" Text="Y position" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="5" Text="Hitsound" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="6" Text="SampleSet" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="7" Text="Additions" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="8" Text="Custom index" FontWeight="Bold" VerticalAlignment="Center"/>
+                </Grid>
+
+                <ScrollViewer Grid.Row="2" Margin="0 0 0 10" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Items}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid ColumnDefinitions="40,150,180,90,90,120,120,120,100" Margin="0 2">
+                                    <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected, Mode=TwoWay}" HorizontalAlignment="Center"/>
+                                    <TextBox Grid.Column="1" Text="{Binding Name, Mode=TwoWay}" Margin="0 0 5 0"/>
+                                    <TextBox Grid.Column="2" Text="{Binding Filename, Mode=TwoWay}" Margin="0 0 5 0"
+                                             ToolTip.Tip="The filename of the custom sample this zone plays."/>
+                                    <TextBox Grid.Column="3" Text="{Binding XPos, Mode=TwoWay, Converter={StaticResource D2SConverter}, ConverterParameter=-1}" Margin="0 0 5 0"
+                                             ToolTip.Tip="The X coordinate of this zone. Use -1 to ignore the X coordinate."/>
+                                    <TextBox Grid.Column="4" Text="{Binding YPos, Mode=TwoWay, Converter={StaticResource D2SConverter}, ConverterParameter=-1}" Margin="0 0 5 0"
+                                             ToolTip.Tip="The Y coordinate of this zone. Use -1 to ignore the Y coordinate."/>
+                                    <ComboBox Grid.Column="5" Margin="0 0 5 0" Cursor="Hand"
+                                              ItemsSource="{Binding $parent[ItemsControl].DataContext.Hitsounds}"
+                                              SelectedItem="{Binding Hitsound, Mode=TwoWay, Converter={StaticResource Hs2SConverter}}"/>
+                                    <ComboBox Grid.Column="6" Margin="0 0 5 0" Cursor="Hand"
+                                              ItemsSource="{Binding $parent[ItemsControl].DataContext.SampleSets}"
+                                              SelectedItem="{Binding SampleSet, Mode=TwoWay, Converter={StaticResource Ss2SConverter}}"/>
+                                    <ComboBox Grid.Column="7" Margin="0 0 5 0" Cursor="Hand"
+                                              ItemsSource="{Binding $parent[ItemsControl].DataContext.SampleSets}"
+                                              SelectedItem="{Binding AdditionsSet, Mode=TwoWay, Converter={StaticResource Ss2SConverter}}"/>
+                                    <TextBox Grid.Column="8" Text="{Binding CustomIndex, Mode=TwoWay, Converter={StaticResource I2SConverter}, ConverterParameter=0}" Margin="0 0 5 0"
+                                             ToolTip.Tip="The custom sample index of this zone."/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <StackPanel Grid.Row="3" Margin="5 5 100 5" HorizontalAlignment="Right" VerticalAlignment="Bottom" Orientation="Horizontal">
+                    <Button Width="40" Height="40" CornerRadius="20" Padding="0" ToolTip.Tip="Add a hitsound zone. Hold shift to add current selected coordinates." Command="{Binding AddCommand}" Margin="5">
+                        <icons:MaterialIcon Kind="Plus" Height="24" Width="24"/>
+                    </Button>
+                    <Button Width="40" Height="40" CornerRadius="20" Padding="0" ToolTip.Tip="Copy selected hitsound zones." Command="{Binding CopyCommand}" Margin="5">
+                        <icons:MaterialIcon Kind="ContentCopy" Height="24" Width="24"/>
+                    </Button>
+                    <Button Width="40" Height="40" CornerRadius="20" Padding="0" ToolTip.Tip="Remove selected hitsound zones." Command="{Binding RemoveCommand}" Margin="5">
+                        <icons:MaterialIcon Kind="TrashCan" Height="24" Width="24"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <Button Width="56" Height="56" CornerRadius="28" Margin="10"
+                    VerticalAlignment="Bottom" HorizontalAlignment="Right"
+                    IsEnabled="{Binding $parent[local:SingleRunMappingTool].CanRun}"
+                    Click="Start_Click"
+                    ToolTip.Tip="Run this tool.">
+                <icons:MaterialIcon Kind="Play" Width="36" Height="36"/>
+            </Button>
+        </Grid>
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+            <TextBlock Grid.Column="0" Text="Made by OliBomby" FontWeight="Bold" Opacity="0.58" VerticalAlignment="Bottom"/>
+            <ProgressBar Grid.Column="1" Value="{Binding $parent[local:SingleRunMappingTool].Progress}" Margin="20 0" Height="20"/>
+        </Grid>
+    </Grid>
+</local:SingleRunMappingTool>
