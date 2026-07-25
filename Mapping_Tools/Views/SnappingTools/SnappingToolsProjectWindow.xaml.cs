@@ -14,12 +14,16 @@ namespace Mapping_Tools.Views.SnappingTools {
         public CommandImplementation AddCommand { get; }
         public CommandImplementation RemoveCommand { get; }
         public CommandImplementation DuplicateCommand { get; }
+        public CommandImplementation SaveSlotSaveCommand { get; }
+        public CommandImplementation SaveSlotLoadCommand { get; }
 
         public SnappingToolsProjectWindow(SnappingToolsProject project) {
             InitializeComponent();
             Project = project;
             DataContext = this;
 
+            SaveSlotSaveCommand = new CommandImplementation(o => (o as SnappingToolsSaveSlot)?.Save());
+            SaveSlotLoadCommand = new CommandImplementation(o => (o as SnappingToolsSaveSlot)?.Load());
             AddCommand = new CommandImplementation(_ => {
                 var newSave = new SnappingToolsSaveSlot {Name = $"Save {Project.SaveSlots.Count + 1}"};
                 Project.SaveToSlot(newSave, false);

@@ -1,6 +1,4 @@
-﻿using System;
-using System.Windows;
-using System.Windows.Media;
+using System;
 using Mapping_Tools.Annotations;
 using Mapping_Tools.Classes.MathUtil;
 
@@ -29,12 +27,6 @@ namespace Mapping_Tools.Classes.Tools.SnappingTools.DataStructure.RelevantObject
                     intersections = new Vector2[0];
                     return false;
             }
-        }
-
-        public override void DrawYourself(DrawingContext context, CoordinateConverter converter, RelevantObjectPreferences preferences, Pen pen) {
-            var cPos = converter.ToDpi(converter.EditorToRelativeCoordinate(Child.Centre));
-            var radius = converter.ToDpi(converter.ScaleByRatio(new Vector2(Child.Radius)));
-            context.DrawEllipse(null, pen, new Point(cPos.X, cPos.Y), radius.X, radius.Y);
         }
 
         public override Vector2 NearestPoint(Vector2 point) {

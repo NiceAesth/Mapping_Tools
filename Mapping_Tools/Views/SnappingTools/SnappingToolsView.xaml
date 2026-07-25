@@ -5,7 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:Mapping_Tools.Views"
              xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
-             xmlns:relevantObjectGenerators="clr-namespace:Mapping_Tools.Classes.Tools.SnappingTools.DataStructure.RelevantObjectGenerators"
+             xmlns:relevantObjectGenerators="clr-namespace:Mapping_Tools.Classes.Tools.SnappingTools.DataStructure.RelevantObjectGenerators;assembly=Mapping_Tools.Core"
              xmlns:domain="clr-namespace:Mapping_Tools.Components.Domain"
              mc:Ignorable="d"
              d:DesignHeight="450" Width="759.5" d:DataContext="{d:DesignData SnappingToolsVm}">
@@ -113,7 +113,7 @@ The savestates window is opened by clicking the button next to the preferences b
                                 <GridViewColumn.CellTemplate>
                                     <DataTemplate DataType="relevantObjectGenerators:RelevantObjectsGenerator">
                                         <Viewbox Width="100" Height="30" Margin="-5,-5,15,-5">
-                                            <Button ToolTip="Generator settings..." Command="{Binding GeneratorSettingsCommand}" materialDesign:ButtonAssist.CornerRadius="7">
+                                            <Button ToolTip="Generator settings..." Command="{Binding DataContext.GeneratorSettingsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" materialDesign:ButtonAssist.CornerRadius="7">
                                                 Configure
                                             </Button>
                                         </Viewbox>

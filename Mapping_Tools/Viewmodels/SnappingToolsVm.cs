@@ -48,6 +48,7 @@ namespace Mapping_Tools.Viewmodels {
         public CommandImplementation SelectedToggleCommand { get; set; }
         public CommandImplementation LockedToggleCommand { get; set; }
         public CommandImplementation InheritableToggleCommand { get; set; }
+        public CommandImplementation GeneratorSettingsCommand { get; set; }
 
         private IRelevantObject lastSnappedRelevantObject;
         private HitObject heldHitObject;
@@ -854,6 +855,13 @@ namespace Mapping_Tools.Viewmodels {
         #region command makers
 
         private void InitializeCommands() {
+            GeneratorSettingsCommand = new CommandImplementation(o => {
+                if (!(o is RelevantObjectsGenerator generator)) return;
+                try {
+                    var settingsWindow = new GeneratorSettingsWindow(generator.Settings);
+                    settingsWindow.ShowDialog();
+                } catch (Exception ex) { ex.Show(); }
+            });
             SelectedToggleCommand = new CommandImplementation(_ => {
                 var virtualObjects = LayerCollection.GetAllRelevantDrawables();
                 if (Keyboard.IsKeyDown(Key.LeftShift) || Keyboard.IsKeyDown(Key.RightShift)) {

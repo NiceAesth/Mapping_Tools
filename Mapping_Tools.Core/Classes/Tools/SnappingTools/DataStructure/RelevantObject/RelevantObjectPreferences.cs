@@ -1,14 +1,14 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Windows.Media;
+using Mapping_Tools.Classes.MathUtil;
 using Mapping_Tools.Classes.SystemTools;
 
 namespace Mapping_Tools.Classes.Tools.SnappingTools.DataStructure.RelevantObject {
     public class RelevantObjectPreferences : BindableBase, ICloneable {
         #region private storage
         private string name;
-        private Color color;
+        private Colour color;
         private double opacity;
         private double thickness;
         private DashStylesEnum dashstyle;
@@ -21,7 +21,7 @@ namespace Mapping_Tools.Classes.Tools.SnappingTools.DataStructure.RelevantObject
             set => Set(ref name, value);
         }
 
-        public Color Color {
+        public Colour Color {
             get => color;
             set => Set(ref color, value);
         }
@@ -49,23 +49,6 @@ namespace Mapping_Tools.Classes.Tools.SnappingTools.DataStructure.RelevantObject
         }
 
         public static IEnumerable<DashStylesEnum> DashStylesEnumerable => Enum.GetValues(typeof(DashStylesEnum)).Cast<DashStylesEnum>();
-
-        public DashStyle GetDashStyle() {
-            switch (Dashstyle) {
-                case DashStylesEnum.Dash:
-                    return DashStyles.Dash;
-                case DashStylesEnum.Dot:
-                    return DashStyles.Dot;
-                case DashStylesEnum.DashSingleDot:
-                    return DashStyles.DashDot;
-                case DashStylesEnum.DashDoubleDot:
-                    return DashStyles.DashDotDot;
-                case DashStylesEnum.Solid:
-                    return DashStyles.Solid;
-                default:
-                    throw new ArgumentOutOfRangeException();
-            }
-        }
 
         public object Clone() {
             return MemberwiseClone();

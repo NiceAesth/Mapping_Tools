@@ -1,17 +1,13 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Reflection;
 using Mapping_Tools.Classes.Tools.SnappingTools.DataStructure.RelevantObjectGenerators.Allocation;
 using Mapping_Tools.Classes.Tools.SnappingTools.DataStructure.RelevantObjectGenerators.GeneratorTypes;
-using Mapping_Tools.Components.Domain;
-using Mapping_Tools.Views.SnappingTools;
 
 namespace Mapping_Tools.Classes.Tools.SnappingTools.DataStructure.RelevantObjectGenerators {
     public abstract class RelevantObjectsGenerator
     {
         public GeneratorSettings Settings { get; }
-        
-        public CommandImplementation GeneratorSettingsCommand { get; }
 
         public abstract string Name { get; }
         public abstract string Tooltip { get; }
@@ -20,28 +16,10 @@ namespace Mapping_Tools.Classes.Tools.SnappingTools.DataStructure.RelevantObject
 
         protected RelevantObjectsGenerator() {
             Settings = new GeneratorSettings(this);
-
-            // Make command
-            GeneratorSettingsCommand = new CommandImplementation(
-                e => {
-                    try {
-                        var settingsWindow = new GeneratorSettingsWindow(Settings);
-                        settingsWindow.ShowDialog();
-                    } catch (Exception ex) { ex.Show(); }
-                });
         }
 
         protected RelevantObjectsGenerator(GeneratorSettings settings) {
             Settings = settings;
-
-            // Make command
-            GeneratorSettingsCommand = new CommandImplementation(
-                e => {
-                    try {
-                        var settingsWindow = new GeneratorSettingsWindow(Settings);
-                        settingsWindow.ShowDialog();
-                    } catch (Exception ex) { ex.Show(); }
-                });
         }
 
         private MethodInfo[] generatorMethods;

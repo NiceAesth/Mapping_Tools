@@ -1,10 +1,8 @@
-﻿using System;
+using System;
 using System.ComponentModel;
-using System.Windows.Input;
 using Mapping_Tools.Annotations;
 using Mapping_Tools.Classes.MathUtil;
 using Mapping_Tools.Classes.SystemTools;
-using Mapping_Tools.Components.Domain;
 using Newtonsoft.Json;
 
 namespace Mapping_Tools.Classes.Tools.SnappingTools.Serialization {
@@ -25,11 +23,6 @@ namespace Mapping_Tools.Classes.Tools.SnappingTools.Serialization {
         }
 
         [JsonIgnore]
-        public CommandImplementation SaveCommand { get; }
-        [JsonIgnore]
-        public CommandImplementation LoadCommand { get; }
-
-        [JsonIgnore]
         [CanBeNull]
         public SnappingToolsProject ParentProject { get; set; }
 
@@ -43,34 +36,33 @@ namespace Mapping_Tools.Classes.Tools.SnappingTools.Serialization {
             hotkeyHandle = GenerateActiveHotkeyHandle();
 
             PropertyChanged += OnPropertyChanged;
+        }
 
-            // SaveCommand takes the CurrentPreferences and copies it to this instance.
-            SaveCommand = new CommandImplementation(o => ParentProject?.SaveToSlot(this));
-            // LoadCommand takes this instance and copies it to ProjectWindow's CurrentPreferences.
-            LoadCommand = new CommandImplementation(o => ParentProject?.LoadFromSlot(this));
+        public void Save() {
+            ParentProject?.SaveToSlot(this);
+        }
+
+        public void Load() {
+            ParentProject?.LoadFromSlot(this);
         }
 
         public void RefreshHotkey() {
-            MainWindow.AppWindow.ListenerManager.RemoveActiveHotkey(hotkeyHandle);
+            CoreHotkeys.RemoveActiveHotkey(hotkeyHandle);
             RegisterHotkey();
         }
 
         private void RegisterHotkey() {
-            MainWindow.AppWindow.ListenerManager.AddActiveHotkey(hotkeyHandle, 
-                new ActionHotkey(ProjectHotkey, () => {
-                    if (System.Windows.Application.Current.Dispatcher != null)
-                        System.Windows.Application.Current.Dispatcher.Invoke(() => ParentProject?.LoadFromSlot(this));
-                }));
+            CoreHotkeys.AddActiveHotkey(hotkeyHandle, new ActionHotkey(ProjectHotkey, Load));
         }
 
         private void UnRegisterHotkey() {
-            MainWindow.AppWindow.ListenerManager.RemoveActiveHotkey(hotkeyHandle);
+            CoreHotkeys.RemoveActiveHotkey(hotkeyHandle);
         }
 
         private void OnPropertyChanged(object sender, PropertyChangedEventArgs e) {
             if (e.PropertyName != "ProjectHotkey") return;
-            
-            MainWindow.AppWindow.ListenerManager.ChangeActiveHotkeyHotkey(hotkeyHandle, ProjectHotkey);
+
+            CoreHotkeys.ChangeActiveHotkeyHotkey(hotkeyHandle, ProjectHotkey);
         }
 
         public object Clone() {
@@ -83,7 +75,7 @@ namespace Mapping_Tools.Classes.Tools.SnappingTools.Serialization {
 
         private static string GenerateActiveHotkeyHandle() {
             var number = RNG.Next();
-            while (MainWindow.AppWindow.ListenerManager.ActiveHotkeys.ContainsKey($"SaveSlot - {number}")) {
+            while (CoreHotkeys.HasActiveHotkey($"SaveSlot - {number}")) {
                 number = RNG.Next();
             }
             return $"SaveSlot - {number}";

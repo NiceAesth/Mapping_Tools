@@ -6,7 +6,7 @@
         xmlns:components="clr-namespace:Mapping_Tools.Components.Domain"
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
         xmlns:components1="clr-namespace:Mapping_Tools.Components"
-        xmlns:serialization="clr-namespace:Mapping_Tools.Classes.Tools.SnappingTools.Serialization"
+        xmlns:serialization="clr-namespace:Mapping_Tools.Classes.Tools.SnappingTools.Serialization;assembly=Mapping_Tools.Core"
         mc:Ignorable="d"
         Title="Geometry Dashboard Projects" Height="500" Width="570" MinWidth="575" MinHeight="360"
         WindowStyle="None"
@@ -83,12 +83,12 @@
                             <DataTemplate DataType="serialization:SnappingToolsSaveSlot">
                                 <StackPanel Orientation="Horizontal">
                                     <Button x:Name="SaveButton" ToolTip="Save current settings to this slot."
-                                            Command="{Binding SaveCommand}" Margin="0 0 8 0" materialDesign:ButtonAssist.CornerRadius="7">
+                                            Command="{Binding DataContext.SaveSlotSaveCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Margin="0 0 8 0" materialDesign:ButtonAssist.CornerRadius="7">
                                         Save
                                     </Button>
 
                                     <Button x:Name="LoadButton" ToolTip="Load settings from this slot."
-                                            Command="{Binding LoadCommand}" Margin="0 0 8 0" materialDesign:ButtonAssist.CornerRadius="7">
+                                            Command="{Binding DataContext.SaveSlotLoadCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Margin="0 0 8 0" materialDesign:ButtonAssist.CornerRadius="7">
                                         Load
                                     </Button>
                                 </StackPanel>

@@ -1,12 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Windows.Input;
-using System.Windows.Media;
+using Mapping_Tools.Classes.JsonConverters;
 using Mapping_Tools.Classes.MathUtil;
 using Mapping_Tools.Classes.SystemTools;
 using Mapping_Tools.Classes.Tools.SnappingTools.DataStructure.RelevantObject;
 using Mapping_Tools.Classes.Tools.SnappingTools.DataStructure.RelevantObject.RelevantObjects;
 using Mapping_Tools.Classes.Tools.SnappingTools.DataStructure.RelevantObjectGenerators;
+using Newtonsoft.Json;
 
 namespace Mapping_Tools.Classes.Tools.SnappingTools.Serialization {
     public class SnappingToolsPreferences : BindableBase, ICloneable {
@@ -39,6 +39,7 @@ namespace Mapping_Tools.Classes.Tools.SnappingTools.Serialization {
             set => Set(ref relevantObjectPreferences, value);
         }
 
+        [JsonConverter(typeof(TypeKeyedDictionaryConverter))]
         public Dictionary<Type, GeneratorSettings> GeneratorSettings {
             get => generatorSettings;
             set => Set(ref generatorSettings, value);
@@ -190,7 +191,7 @@ namespace Mapping_Tools.Classes.Tools.SnappingTools.Serialization {
                 {
                     RelevantPoint.PreferencesNameStatic, new RelevantObjectPreferences {
                         Name = RelevantPoint.PreferencesNameStatic,
-                        Color = Colors.Cyan,
+                        Color = Colour.FromRgb(0, 255, 255),
                         Dashstyle = DashStylesEnum.Solid,
                         Opacity = 0.8,
                         Size = 5,
@@ -200,7 +201,7 @@ namespace Mapping_Tools.Classes.Tools.SnappingTools.Serialization {
                 }, {
                     RelevantLine.PreferencesNameStatic, new RelevantObjectPreferences {
                         Name = RelevantLine.PreferencesNameStatic,
-                        Color = Colors.LawnGreen,
+                        Color = Colour.FromRgb(124, 252, 0),
                         Dashstyle = DashStylesEnum.Dash,
                         Opacity = 0.8,
                         Thickness = 3,
@@ -209,7 +210,7 @@ namespace Mapping_Tools.Classes.Tools.SnappingTools.Serialization {
                 }, {
                     RelevantCircle.PreferencesNameStatic, new RelevantObjectPreferences {
                         Name = RelevantCircle.PreferencesNameStatic,
-                        Color = Colors.Red,
+                        Color = Colour.FromRgb(255, 0, 0),
                         Dashstyle = DashStylesEnum.Dash,
                         Opacity = 0.8,
                         Thickness = 3,

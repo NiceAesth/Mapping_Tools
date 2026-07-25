@@ -82,6 +82,12 @@ namespace Mapping_Tools {
                 DataContext = new MainWindowVm();
                 ListenerManager = new ListenerManager();
 
+                CoreHotkeys.AddActiveHotkey = (handle, actionHotkey) => ListenerManager.AddActiveHotkey(handle,
+                    new ActionHotkey(actionHotkey.Hotkey, () => Application.Current?.Dispatcher?.Invoke(actionHotkey.Action)));
+                CoreHotkeys.RemoveActiveHotkey = handle => ListenerManager.RemoveActiveHotkey(handle);
+                CoreHotkeys.ChangeActiveHotkeyHotkey = (handle, hotkey) => ListenerManager.ChangeActiveHotkeyHotkey(handle, hotkey);
+                CoreHotkeys.HasActiveHotkey = handle => ListenerManager.ActiveHotkeys.ContainsKey(handle);
+
                 MessageQueue = new SnackbarMessageQueue(TimeSpan.FromSeconds(2));
                 MainSnackbar.MessageQueue = MessageQueue;
 

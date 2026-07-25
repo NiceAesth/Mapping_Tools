@@ -1,6 +1,4 @@
 using System;
-using System.Windows;
-using System.Windows.Media;
 using Mapping_Tools.Annotations;
 using Mapping_Tools.Classes.MathUtil;
 
@@ -31,13 +29,6 @@ namespace Mapping_Tools.Classes.Tools.SnappingTools.DataStructure.RelevantObject
                     intersections = new Vector2[0];
                     return false;
             }
-        }
-
-        public override void DrawYourself(DrawingContext context, CoordinateConverter converter, RelevantObjectPreferences preferences, Pen pen) {
-            if (!Line2.Intersection(new Box2 { Left = -1000, Top = -1000, Right = 1512, Bottom = 1384 }, Child, out var points)) { return; }
-            var cPos1 = converter.ToDpi(converter.EditorToRelativeCoordinate(points[0]));
-            var cPos2 = converter.ToDpi(converter.EditorToRelativeCoordinate(points[1]));
-            context.DrawLine(pen, new Point(cPos1.X, cPos1.Y), new Point(cPos2.X, cPos2.Y));
         }
 
         public override Vector2 NearestPoint(Vector2 point) {

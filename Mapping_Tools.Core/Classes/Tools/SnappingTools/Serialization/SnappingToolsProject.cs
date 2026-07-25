@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
@@ -83,14 +83,14 @@ namespace Mapping_Tools.Classes.Tools.SnappingTools.Serialization {
         public void SaveToSlot(SnappingToolsSaveSlot saveSlot, bool message = true) {
             saveSlot.Preferences = (SnappingToolsPreferences)GetCurrentPreferences().Clone();
             if (message) {
-                Task.Factory.StartNew(() => MainWindow.MessageQueue.Enqueue($"Successfully saved settings to {saveSlot.Name}!"));
+                Task.Factory.StartNew(() => CoreMessages.QueueMessage($"Successfully saved settings to {saveSlot.Name}!"));
             }
         }
 
         public void LoadFromSlot(SnappingToolsSaveSlot saveSlot, bool message = true) {
             SetCurrentPreferences(saveSlot.Preferences);
             if (message) {
-                Task.Factory.StartNew(() => MainWindow.MessageQueue.Enqueue($"Successfully loaded settings from {saveSlot.Name}!"));
+                Task.Factory.StartNew(() => CoreMessages.QueueMessage($"Successfully loaded settings from {saveSlot.Name}!"));
             }
         }
 

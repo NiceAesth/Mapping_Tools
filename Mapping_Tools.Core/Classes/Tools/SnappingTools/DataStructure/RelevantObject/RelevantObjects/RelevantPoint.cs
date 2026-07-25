@@ -1,5 +1,3 @@
-﻿using System.Windows;
-using System.Windows.Media;
 using Mapping_Tools.Annotations;
 using Mapping_Tools.Classes.MathUtil;
 
@@ -26,11 +24,6 @@ namespace Mapping_Tools.Classes.Tools.SnappingTools.DataStructure.RelevantObject
                 default:
                     return false;
             }
-        }
-
-        public override void DrawYourself(DrawingContext context, CoordinateConverter converter, RelevantObjectPreferences preferences, Pen pen) {
-            var cPos = converter.ToDpi(converter.EditorToRelativeCoordinate(Child));
-            context.DrawEllipse(null, pen, new Point(cPos.X, cPos.Y), preferences.Size, preferences.Size);
         }
 
         public override Vector2 NearestPoint(Vector2 point) {

@@ -3,6 +3,7 @@ using Newtonsoft.Json.Serialization;
 using System;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using Mapping_Tools.Classes.JsonConverters;
 
 namespace Mapping_Tools.Classes.SystemTools {
@@ -21,18 +22,83 @@ namespace Mapping_Tools.Classes.SystemTools {
                 try {
                     return fallback.BindToType(assemblyName, typeName);
                 } catch (JsonSerializationException) {
-                    foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies()) {
-                        var type = assembly.GetType(typeName);
-                        if (type != null)
-                            return type;
-                    }
+                    var type = ResolveTypeAcrossAssemblies(assemblyName, typeName);
+                    if (type != null)
+                        return type;
                     throw;
                 }
+            }
+
+            internal static Type ResolveTypeAcrossAssemblies(string assemblyName, string typeName) {
+                foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies()) {
+                    var type = assembly.GetType(typeName);
+                    if (type != null)
+                        return type;
+                }
+
+                var fullName = string.IsNullOrEmpty(assemblyName) ? typeName : $"{typeName}, {assemblyName}";
+                try {
+                    return Type.GetType(fullName, ResolveAssembly, ResolveType, false);
+                } catch (Exception) {
+                    return null;
+                }
+            }
+
+            private static Assembly ResolveAssembly(AssemblyName name) {
+                foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies()) {
+                    if (string.Equals(assembly.GetName().Name, name.Name, StringComparison.Ordinal))
+                        return assembly;
+                }
+
+                try {
+                    return Assembly.Load(name);
+                } catch (Exception) {
+                    return typeof(ProjectManager).Assembly;
+                }
+            }
+
+            private static Type ResolveType(Assembly assembly, string typeName, bool ignoreCase) {
+                if (assembly != null) {
+                    var type = assembly.GetType(typeName, false, ignoreCase);
+                    if (type != null)
+                        return type;
+                }
+
+                foreach (var candidate in AppDomain.CurrentDomain.GetAssemblies()) {
+                    var type = candidate.GetType(typeName, false, ignoreCase);
+                    if (type != null)
+                        return type;
+                }
+
+                return null;
             }
 
             public void BindToName(Type serializedType, out string assemblyName, out string typeName) {
                 fallback.BindToName(serializedType, out assemblyName, out typeName);
             }
+        }
+
+        public static Type ResolveType(string assemblyQualifiedName) {
+            if (string.IsNullOrEmpty(assemblyQualifiedName))
+                return null;
+
+            var type = Type.GetType(assemblyQualifiedName, false);
+            if (type != null)
+                return type;
+
+            var depth = 0;
+            for (var i = 0; i < assemblyQualifiedName.Length; i++) {
+                var c = assemblyQualifiedName[i];
+                if (c == '[') depth++;
+                else if (c == ']') depth--;
+                else if (c == ',' && depth == 0) {
+                    return CrossAppSerializationBinder.ResolveTypeAcrossAssemblies(
+                        assemblyQualifiedName.Substring(i + 1).Trim(),
+                        assemblyQualifiedName.Substring(0, i).Trim());
+                }
+            }
+
+            return CrossAppSerializationBinder.ResolveTypeAcrossAssemblies(null, assemblyQualifiedName.Trim());
         }
 
         private static readonly JsonSerializer serializer = new() {
