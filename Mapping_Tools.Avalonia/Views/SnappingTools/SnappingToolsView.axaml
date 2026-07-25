@@ -1,0 +1,118 @@
+<local:MappingTool xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:local="clr-namespace:Mapping_Tools.Views"
+             xmlns:domain="clr-namespace:Mapping_Tools.Components.Domain"
+             xmlns:assists="clr-namespace:Material.Styles.Assists;assembly=Material.Styles"
+             xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             mc:Ignorable="d"
+             d:DesignHeight="700" d:DesignWidth="900"
+             x:Class="Mapping_Tools.Views.SnappingTools.SnappingToolsView">
+    <local:MappingTool.Resources>
+        <domain:SnappingToolsDoubleToStringConverter x:Key="SnappingToolsDoubleToStringConverter"/>
+    </local:MappingTool.Resources>
+    <Grid RowDefinitions="*,Auto">
+        <Grid Grid.Row="0" RowDefinitions="Auto,*">
+            <StackPanel Grid.Row="0">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock FontSize="32" FontWeight="Bold" Foreground="{DynamicResource MaterialPrimaryMidBrush}"
+                               Text="Geometry Dashboard"/>
+                    <icons:MaterialIcon Kind="HelpCircle" Width="24" Height="24" Margin="10 0 0 4" VerticalAlignment="Bottom"
+                                        Foreground="{DynamicResource MaterialSecondaryMidBrush}"
+                                        ToolTip.Tip="This tool derives virtual points, lines and circles from the hit objects in your editor and overlays them over the editor.&#x0a;You can then snap your mouse to those virtual points, lines and circles using a hotkey, so you can use the geometry in your map.&#x0a;There are also hotkeys for selecting, locking and toggling usability on virtual objects. Locked objects don't disappear on themselves and non-usable objects always get ignored by generators.&#x0a;You can find and configure all the hotkeys in the preferences (top right gear button). You can configure just about everything else too.&#x0a;Virtual objects are generated in layers. The first layer has the hit objects of your editor, the second layer has virtual objects derived from those hit objects, etc.&#x0a;In the big list below are all the generators. All the generators in the basic section only take hit objects as an input, so when activating one of them you can instantly see the effect.&#x0a;Every generator also has its own settings, accessible with the 'Configure' button on each generator.&#x0a;Lastly there are savestates which you can use to quickly change out preferences and generator settings using hotkeys.&#x0a;You must specify your user config file in the Mapping Tools Preferences (Options -> Preferences) for this tool to function."/>
+                </StackPanel>
+
+                <Grid Margin="0 10 0 10" ColumnDefinitions="Auto,*,Auto">
+                    <TextBlock Grid.Column="0" Text="Search" VerticalAlignment="Center" Margin="0 0 10 0"/>
+                    <TextBox Grid.Column="1" Margin="0 0 10 0" Text="{Binding Filter}"
+                             ToolTip.Tip="Search for a generator."/>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
+                        <Button Width="40" Height="40" CornerRadius="20" Padding="0"
+                                Command="{Binding SelectedToggleCommand}"
+                                ToolTip.Tip="Toggle selection on all virtual objects. Hold shift for enable all, hold ctrl for disable all.">
+                            <icons:MaterialIcon Kind="SelectAll" Width="24" Height="24"/>
+                        </Button>
+                        <Button Width="40" Height="40" CornerRadius="20" Padding="0"
+                                Command="{Binding LockedToggleCommand}"
+                                ToolTip.Tip="Toggle locked on all virtual objects. Hold shift for enable all, hold ctrl for disable all.">
+                            <icons:MaterialIcon Kind="Lock" Width="24" Height="24"/>
+                        </Button>
+                        <Button Width="40" Height="40" CornerRadius="20" Padding="0" Margin="0 0 20 0"
+                                Command="{Binding InheritableToggleCommand}"
+                                ToolTip.Tip="Toggle usability on all virtual objects. Hold shift for enable all, hold ctrl for disable all.">
+                            <icons:MaterialIcon Kind="Pizza" Width="24" Height="24"/>
+                        </Button>
+
+                        <Button Width="40" Height="40" CornerRadius="20" Padding="0"
+                                Click="ProjectsButton_Click"
+                                ToolTip.Tip="Savestates...">
+                            <icons:MaterialIcon Kind="ContentSaveAll" Width="24" Height="24"/>
+                        </Button>
+                        <Button Width="40" Height="40" CornerRadius="20" Padding="0"
+                                Click="PreferencesButton_Click"
+                                ToolTip.Tip="Preferences...">
+                            <icons:MaterialIcon Kind="SettingsOutline" Width="24" Height="24"/>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+
+            <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding GeneratorGroups}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Expander IsExpanded="{Binding IsExpanded, Mode=TwoWay}" IsVisible="{Binding IsVisible}"
+                                      Margin="0 0 0 6" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+                                <Expander.Header>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="20" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding ItemCountText}" FontSize="20" FontStyle="Italic"
+                                                   Opacity="0.6" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Expander.Header>
+                                <StackPanel>
+                                    <Grid ColumnDefinitions="70,110,*,90,80" Margin="0 0 0 4">
+                                        <TextBlock Grid.Column="0" Text="Active" FontWeight="Bold" Opacity="0.7"/>
+                                        <TextBlock Grid.Column="1" Text="Settings" FontWeight="Bold" Opacity="0.7"/>
+                                        <TextBlock Grid.Column="2" Text="Name" FontWeight="Bold" Opacity="0.7"/>
+                                        <TextBlock Grid.Column="3" Text="Sequential" FontWeight="Bold" Opacity="0.7"/>
+                                        <TextBlock Grid.Column="4" Text="Relevancy" FontWeight="Bold" Opacity="0.7"/>
+                                    </Grid>
+                                    <ItemsControl ItemsSource="{Binding Generators}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid ColumnDefinitions="70,110,*,90,80" Margin="0 2">
+                                                    <ToggleSwitch Grid.Column="0" Cursor="Hand" IsChecked="{Binding Settings.IsActive}"
+                                                                  OnContent="" OffContent="" VerticalAlignment="Center"/>
+                                                    <Button Grid.Column="1" Content="Configure" VerticalAlignment="Center" Margin="0 0 10 0"
+                                                            CornerRadius="7"
+                                                            Command="{Binding DataContext.GeneratorSettingsCommand, RelativeSource={RelativeSource AncestorType=local:MappingTool}}"
+                                                            CommandParameter="{Binding}"
+                                                            ToolTip.Tip="Generator settings..."/>
+                                                    <TextBlock Grid.Column="2" Text="{Binding Name}" VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               ToolTip.Tip="{Binding Tooltip}"/>
+                                                    <ToggleSwitch Grid.Column="3" Cursor="Hand" IsChecked="{Binding Settings.IsSequential}"
+                                                                  OnContent="" OffContent="" VerticalAlignment="Center"/>
+                                                    <TextBox Grid.Column="4" Width="60" VerticalAlignment="Center"
+                                                             Text="{Binding Settings.RelevancyRatio, Converter={StaticResource SnappingToolsDoubleToStringConverter}}"/>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Expander>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*">
+            <TextBlock Grid.Column="0" Text="Made by OliBomby" FontWeight="Bold" Opacity="0.58" VerticalAlignment="Bottom"/>
+            <ProgressBar Grid.Column="1" Margin="20 0" Height="20"/>
+        </Grid>
+    </Grid>
+</local:MappingTool>

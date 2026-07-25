@@ -1,25 +1,16 @@
-﻿using Mapping_Tools.Classes;
-using Mapping_Tools.Classes.BeatmapHelper;
-using Mapping_Tools.Classes.MathUtil;
-using Mapping_Tools.Classes.SystemTools;
-using Mapping_Tools.Classes.Tools;
-using Mapping_Tools.Components.Domain;
-using Mapping_Tools.Views.SnappingTools;
-using Process.NET;
-using Process.NET.Memory;
-using Process.NET.Windows;
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Windows;
-using System.Windows.Data;
-using System.Windows.Forms;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Threading;
+using System.Threading.Tasks;
+using Avalonia.Threading;
+using Mapping_Tools.Classes;
+using Mapping_Tools.Classes.BeatmapHelper;
+using Mapping_Tools.Classes.MathUtil;
+using Mapping_Tools.Classes.SystemTools;
 using Mapping_Tools.Classes.ToolHelpers;
 using Mapping_Tools.Classes.Tools.SnappingTools;
 using Mapping_Tools.Classes.Tools.SnappingTools.DataStructure;
@@ -28,21 +19,29 @@ using Mapping_Tools.Classes.Tools.SnappingTools.DataStructure.RelevantObject.Rel
 using Mapping_Tools.Classes.Tools.SnappingTools.DataStructure.RelevantObjectCollection;
 using Mapping_Tools.Classes.Tools.SnappingTools.DataStructure.RelevantObjectGenerators;
 using Mapping_Tools.Classes.Tools.SnappingTools.DataStructure.RelevantObjectGenerators.GeneratorCollection;
+using Mapping_Tools.Classes.Tools.SnappingTools.DataStructure.RelevantObjectGenerators.GeneratorTypes;
 using Mapping_Tools.Classes.Tools.SnappingTools.Serialization;
+using Mapping_Tools.Components.Domain;
+using Mapping_Tools.Views.SnappingTools;
 using HitObject = Mapping_Tools.Classes.BeatmapHelper.HitObject;
-using MessageBox = System.Windows.MessageBox;
-using System.Diagnostics;
-using Mapping_Tools.Annotations;
 
 namespace Mapping_Tools.Viewmodels {
-    public class SnappingToolsVm : IDisposable
-    {
+    public class SnappingToolsVm : BindableBase, IDisposable {
         #region fields
 
-        public SnappingToolsProject Project { get; set; }
+        private SnappingToolsProject project;
+
+        public SnappingToolsProject Project {
+            get => project;
+            set => Set(ref project, value);
+        }
+
         protected SnappingToolsPreferences Preferences => Project.CurrentPreferences;
 
         public ObservableCollection<RelevantObjectsGenerator> Generators { get; }
+
+        public ObservableCollection<SnappingToolsGeneratorGroupVm> GeneratorGroups { get; }
+
         protected readonly LayerCollection LayerCollection;
 
         public CommandImplementation SelectedToggleCommand { get; set; }
@@ -67,7 +66,11 @@ namespace Mapping_Tools.Viewmodels {
         private int fetchEditorFails;
 
         private string filter = "";
-        public string Filter { get => filter; set => SetFilter(value); }
+
+        public string Filter {
+            get => filter;
+            set => SetFilter(value);
+        }
 
         private readonly DispatcherTimer updateTimer;
         private readonly DispatcherTimer autoSnapTimer;
@@ -83,9 +86,11 @@ namespace Mapping_Tools.Viewmodels {
         private readonly CoordinateConverter coordinateConverter;
         private readonly FileSystemWatcher configWatcher;
 
-        [CanBeNull] private SnappingToolsOverlay overlay;
-        private ProcessSharp processSharp;
-        private IWindow osuWindow;
+        private SnappingToolsOverlay overlay;
+        private SnappingToolsPreferences subscribedPreferences;
+        private IOsuWindowTracker windowTracker;
+        private Process osuProcess;
+        private bool trackerMessageShown;
 
         private State state;
 
@@ -106,41 +111,41 @@ namespace Mapping_Tools.Viewmodels {
         #endregion
 
         #region default constructor
+
         public SnappingToolsVm() {
-            // Set up a coordinate converter for converting coordinates between screen and osu!
+            SnappingToolsHotkeyBridge.Install();
+
             coordinateConverter = new CoordinateConverter();
-            
-            // Initialize project and preferences
+
+            windowTracker = OsuWindowTracker.Create();
+
             Project = new SnappingToolsProject();
             Project.PropertyChanged += ProjectOnPropertyChanged;
 
-            Preferences.PropertyChanged += PreferencesOnPropertyChanged;
+            SubscribeToPreferences();
 
-            // Get all the RelevantObjectGenerators
             var interfaceType = typeof(RelevantObjectsGenerator);
             Generators = new ObservableCollection<RelevantObjectsGenerator>(AppDomain.CurrentDomain.GetAssemblies()
-              .SelectMany(x => x.GetTypes())
-              .Where(x => interfaceType.IsAssignableFrom(x) && !x.IsInterface && !x.IsAbstract)
-              .Select(Activator.CreateInstance).OfType<RelevantObjectsGenerator>());
+                .SelectMany(GetLoadableTypes)
+                .Where(x => interfaceType.IsAssignableFrom(x) && !x.IsInterface && !x.IsAbstract)
+                .Select(Activator.CreateInstance).OfType<RelevantObjectsGenerator>());
 
-            // Set project stuff
             Project.SetGenerators(Generators);
 
-            // Add PropertyChanged event to all generators to listen for changes
-            foreach (var gen in Generators) { gen.Settings.PropertyChanged += OnGeneratorSettingsPropertyChanged; }
+            foreach (var gen in Generators) {
+                gen.Settings.PropertyChanged += OnGeneratorSettingsPropertyChanged;
+            }
 
-            // Set up groups and filters
-            var view = (CollectionView) CollectionViewSource.GetDefaultView(Generators);
-            var groupDescription = new PropertyGroupDescription("GeneratorType")
-                {CustomSort = new GeneratorGroupComparer()};
-            view.GroupDescriptions.Add(groupDescription);
-            view.Filter = UserFilter;
+            GeneratorGroups = new ObservableCollection<SnappingToolsGeneratorGroupVm>(
+                Enum.GetValues(typeof(GeneratorType)).Cast<GeneratorType>()
+                    .Select(o => new SnappingToolsGeneratorGroupVm(o))
+                    .OrderBy(o => o, new SnappingToolsGeneratorGroupComparer()));
 
-            // Initialize layer collection
+            UpdateGeneratorGroups();
+
             LayerCollection = new LayerCollection(new RelevantObjectsGeneratorCollection(Generators), 2);
             LayerCollection.SetInceptionLevel(4);
-            
-            // Set up timers for responding to hotkey presses and beatmap changes
+
             updateTimer = new DispatcherTimer(DispatcherPriority.Normal) { Interval = TimeSpan.FromMilliseconds(100) };
             updateTimer.Tick += UpdateTimerTick;
             autoSnapTimer = new DispatcherTimer(DispatcherPriority.Send) { Interval = TimeSpan.FromMilliseconds(16) };
@@ -152,30 +157,50 @@ namespace Mapping_Tools.Viewmodels {
             inheritTimer = new DispatcherTimer(DispatcherPriority.Send) { Interval = TimeSpan.FromMilliseconds(16) };
             inheritTimer.Tick += InheritTimerTick;
 
-            // Setup some lists for the hotkey controls
             lastSelectedRelevantDrawables = new List<IRelevantDrawable>();
             lastLockedRelevantDrawables = new List<IRelevantDrawable>();
             lastInheritRelevantDrawables = new List<IRelevantDrawable>();
 
-            // Setup commands
             InitializeCommands();
 
-            // Listen for changes in the osu! user config
             configWatcher = new FileSystemWatcher();
             SetConfigWatcherPath(SettingsManager.Settings.OsuConfigPath);
             configWatcher.NotifyFilter = NotifyFilters.LastAccess | NotifyFilters.LastWrite | NotifyFilters.Attributes | NotifyFilters.CreationTime;
             configWatcher.Changed += OnChangedConfigWatcher;
 
-            // Listen for changes in osu! user config path in the settings
             SettingsManager.Settings.PropertyChanged += OnSettingsChanged;
 
             state = State.LookingForProcess;
         }
+
+        private static IEnumerable<Type> GetLoadableTypes(System.Reflection.Assembly assembly) {
+            try {
+                return assembly.GetTypes();
+            } catch (System.Reflection.ReflectionTypeLoadException ex) {
+                return ex.Types.Where(o => o != null);
+            } catch (Exception) {
+                return Array.Empty<Type>();
+            }
+        }
+
         #endregion
-        
+
         #region main loop
+
         private void UpdateTimerTick(object sender, EventArgs e) {
             if (!SettingsManager.Settings.UseEditorReader) {
+                return;
+            }
+
+            if (windowTracker is { IsAvailable: false }) {
+                if (!trackerMessageShown) {
+                    trackerMessageShown = true;
+                    CoreMessages.QueueMessage(windowTracker.UnavailableReason);
+                }
+
+                DisposeOverlay();
+                updateTimer.IsEnabled = false;
+                state = State.Disabled;
                 return;
             }
 
@@ -186,21 +211,18 @@ namespace Mapping_Tools.Viewmodels {
                 case State.LookingForProcess:
                     updateTimer.Interval = TimeSpan.FromSeconds(5);
 
-                    // Set up objects/overlay
-                    var process = EditorReaderStuff.GetOsuProcess();
+                    var process = GetOsuProcess();
                     if (process == null) {
                         return;
                     }
 
                     try {
                         reader.SetProcess(process);
-                    }
-                    catch {
+                    } catch {
                         return;
                     }
 
-                    processSharp = new ProcessSharp(process, MemoryType.Remote);
-                    osuWindow = processSharp.WindowFactory.MainWindow;
+                    osuProcess = process;
 
                     updateTimer.Interval = TimeSpan.FromSeconds(1);
                     state = State.LookingForEditor;
@@ -209,31 +231,27 @@ namespace Mapping_Tools.Viewmodels {
                     updateTimer.Interval = TimeSpan.FromSeconds(1);
                     if (reader.ProcessNeedsReload()) {
                         state = State.LookingForProcess;
-                        overlay?.Dispose();
-                        overlay = null;
+                        DisposeOverlay();
                         return;
                     }
 
                     try {
-                        if (!osuWindow.Title.EndsWith(@".osu")) {
+                        if (!EditorReaderStuff.IsEditorOpen(osuProcess)) {
                             return;
                         }
-                    }
-                    catch (ArgumentException) {
+                    } catch (ArgumentException) {
                         state = State.LookingForProcess;
-                        overlay?.Dispose();
-                        overlay = null;
+                        DisposeOverlay();
                         return;
                     }
 
                     try {
                         reader.FetchEditor();
-                    }
-                    catch (Exception ex) {
+                    } catch (Exception ex) {
                         fetchEditorFails++;
                         if (fetchEditorFails <= 3) return;
 
-                        MessageBox.Show("Editor Reader seems to be failing a lot. Try restarting osu! and opening Geometry Dashboard again or refer to the FAQ.");
+                        CoreMessages.ShowWarning("Editor Reader seems to be failing a lot. Try restarting osu! and opening Geometry Dashboard again or refer to the FAQ.", "Warning");
                         ex.Show();
 
                         updateTimer.IsEnabled = false;
@@ -241,7 +259,7 @@ namespace Mapping_Tools.Viewmodels {
                     }
 
                     overlay = new SnappingToolsOverlay { Converter = coordinateConverter };
-                    overlay.Initialize(osuWindow);
+                    overlay.Initialize(windowTracker, osuProcess);
                     overlay.Enable();
 
                     overlay.SetBorder(Preferences.DebugEnabled);
@@ -254,42 +272,37 @@ namespace Mapping_Tools.Viewmodels {
                 case State.Active:
                     updateTimer.Interval = TimeSpan.FromMilliseconds(100);
 
-                    // It successfully fetched editor so editor reader is probably working
                     fetchEditorFails = 0;
 
                     if (reader.ProcessNeedsReload()) {
                         state = State.LookingForProcess;
-                        overlay?.Dispose();
-                        overlay = null;
+                        DisposeOverlay();
                         return;
                     }
                     if (reader.EditorNeedsReload()) {
                         state = State.LookingForEditor;
-                        overlay?.Dispose();
-                        overlay = null;
+                        DisposeOverlay();
                         return;
                     }
 
-                    // Get osu! state
-                    var osuActivated = osuWindow.IsActivated;
+                    if (!windowTracker.TryGetIsActive(osuProcess, out var currentOsuActivated)) {
+                        currentOsuActivated = false;
+                    }
 
-                    // Get editor time
-                    var editorTime = reader.EditorTime();
+                    var currentEditorTime = reader.EditorTime();
 
-                    // Handle updating of relevant objects
                     switch (Preferences.UpdateMode) {
                         case UpdateMode.AnyChange:
                             UpdateRelevantObjects();
                             break;
                         case UpdateMode.TimeChange:
-                            if (this.editorTime != editorTime) {
+                            if (editorTime != currentEditorTime) {
                                 UpdateRelevantObjects();
                             }
 
                             break;
                         case UpdateMode.OsuActivated:
-                            // Before not activated and after activated
-                            if (!this.osuActivated && osuActivated) {
+                            if (!osuActivated && currentOsuActivated) {
                                 UpdateRelevantObjects();
                             }
 
@@ -303,37 +316,26 @@ namespace Mapping_Tools.Viewmodels {
                         UpdateRelevantObjects();
                     }
 
-                    // Update old editor time variable
-                    this.editorTime = editorTime;
-                    // Update old osu activated variable
-                    this.osuActivated = osuActivated;
+                    editorTime = currentEditorTime;
+                    osuActivated = currentOsuActivated;
 
-                    // Try to get the current osu window position, this can throw an exception
-                    try {
-                        coordinateConverter.OsuWindowPosition = new Vector2(osuWindow.X, osuWindow.Y);
-                    } catch (Exception ex) {
-                        Debug.WriteLine(ex);
+                    if (windowTracker.TryGetBounds(osuProcess, out var osuBounds)) {
+                        coordinateConverter.OsuWindowPosition = new Vector2(osuBounds.X, osuBounds.Y);
                     }
-                    
-                    overlay?.Update();
 
-                    // Don't do hotkeys if osu is deactivated
-                    if (!osuActivated)
+                    if (!currentOsuActivated)
                         break;
 
                     if (!autoSnapTimer.IsEnabled && IsHotkeyDown(Preferences.SnapHotkey)) {
-                        // Update overlay but not on parents only view mode, because that one updates on his own terms
                         if (HotkeyDownRedrawsOverlay)
-                            overlay?.OverlayWindow.InvalidateVisual();
+                            overlay?.InvalidateOverlay();
 
-                        // Reset last snapped relevant object to trigger an overlay update in the snap timer tick
                         lastSnappedRelevantObject = null;
 
-                        // Find any possible held hit object
                         FetchHeldHitObject();
                         var cursorPos = GetCursorPosition();
                         heldHitObjectMouseOffset = heldHitObject != null ? heldHitObject.Pos - cursorPos : Vector2.Zero;
-                        
+
                         autoSnapTimer.Start();
                     }
                     if (!selectTimer.IsEnabled && IsHotkeyDown(Preferences.SelectHotkey)) {
@@ -350,45 +352,58 @@ namespace Mapping_Tools.Viewmodels {
                     throw new ArgumentOutOfRangeException();
             }
         }
+
+        private static Process GetOsuProcess() {
+            try {
+                return EditorReaderStuff.GetOsuProcess();
+            } catch (Exception ex) {
+                Console.WriteLine(ex.Message);
+                return null;
+            }
+        }
+
+        private void DisposeOverlay() {
+            if (overlay?.OverlayWindow != null) {
+                overlay.OverlayWindow.Draw -= OnDraw;
+            }
+            overlay?.Dispose();
+            overlay = null;
+        }
+
         #endregion
 
         #region geometry dashboard helpers
 
-        private Point GetRelativeDpiPoint(Vector2 pos, Vector2 offset) {
+        private Avalonia.Point GetRelativeDpiPoint(Vector2 pos, Vector2 offset) {
             var dpi = coordinateConverter.ToDpi(coordinateConverter.EditorToRelativeCoordinate(pos));
-            return new Point(dpi.X + offset.X, dpi.Y + offset.Y);
+            return new Avalonia.Point(dpi.X + offset.X, dpi.Y + offset.Y);
         }
-        
-        private void OnDraw(object sender, DrawingContext context) {
+
+        private void OnDraw(object sender, Avalonia.Media.DrawingContext context) {
             if (Preferences.VisiblePlayfieldBoundary) {
                 const double thickness = 2;
-                context.DrawRectangle(null, new Pen(Brushes.DarkOrange, thickness), 
-                    new Rect(GetRelativeDpiPoint(new Vector2(-65, -57), new Vector2(-thickness / 2)), 
+                context.DrawRectangle(null, new Avalonia.Media.Pen(Avalonia.Media.Brushes.DarkOrange, thickness),
+                    new Avalonia.Rect(GetRelativeDpiPoint(new Vector2(-65, -57), new Vector2(-thickness / 2)),
                         GetRelativeDpiPoint(new Vector2(576, 423), new Vector2(thickness / 2))));
             }
 
-            //Console.WriteLine($@"Drawable count: {LayerCollection.GetAllRelevantDrawables().Count()}");
             if (IsHotkeyDown(Preferences.SnapHotkey)) {
-                // Handle key down rendering
                 if (Preferences.KeyDownViewMode.HasFlag(ViewMode.Everything)) {
                     foreach (var relevantDrawable in LayerCollection.GetAllRelevantDrawables()) {
                         relevantDrawable.DrawYourself(context, coordinateConverter, Preferences);
                     }
-                    // It has already drawn everything so return
                     return;
                 }
 
                 var objectsToRender = new HashSet<IRelevantObject>();
 
                 if (Preferences.KeyDownViewMode.HasFlag(ViewMode.Parents) && lastSnappedRelevantObject != null) {
-                    // Get the parents of the relevant object which is being snapped to
                     objectsToRender.UnionWith(lastSnappedRelevantObject.GetParentage(int.MaxValue));
                 } else if (Preferences.KeyDownViewMode.HasFlag(ViewMode.DirectParents) && lastSnappedRelevantObject != null) {
                     objectsToRender.UnionWith(lastSnappedRelevantObject.GetParentage(1));
                 }
 
                 if (Preferences.KeyDownViewMode.HasFlag(ViewMode.Children) && lastSnappedRelevantObject != null) {
-                    // Get the parents of the relevant object which is being snapped to
                     objectsToRender.UnionWith(lastSnappedRelevantObject.GetDescendants(int.MaxValue));
                 } else if (Preferences.KeyDownViewMode.HasFlag(ViewMode.DirectChildren) && lastSnappedRelevantObject != null) {
                     objectsToRender.UnionWith(lastSnappedRelevantObject.GetDescendants(1));
@@ -400,7 +415,6 @@ namespace Mapping_Tools.Viewmodels {
                     }
                 }
             } else {
-                // Handle key up rendering
                 if (Preferences.KeyUpViewMode.HasFlag(ViewMode.Everything)) {
                     foreach (var relevantDrawable in LayerCollection.GetAllRelevantDrawables()) {
                         relevantDrawable.DrawYourself(context, coordinateConverter, Preferences);
@@ -408,9 +422,8 @@ namespace Mapping_Tools.Viewmodels {
                 }
             }
         }
-        
+
         private List<HitObject> GetHitObjects(SelectedHitObjectMode selectionMode) {
-            // We want the actual position as seen on screen
             var reader = EditorReaderStuff.GetFullEditorReaderOrNot(false);
 
             if (reader == null)
@@ -418,7 +431,6 @@ namespace Mapping_Tools.Viewmodels {
 
             var hitObjects = EditorReaderStuff.GetHitObjects(reader);
 
-            // Get the visible hitobjects using approach rate
             var approachTime = Beatmap.GetApproachTime(reader.ApproachRate);
 
             switch (selectionMode) {
@@ -435,9 +447,9 @@ namespace Mapping_Tools.Viewmodels {
         }
 
         private void FetchHeldHitObject() {
-            if (Mouse.LeftButton != MouseButtonState.Pressed && !Control.MouseButtons.HasFlag(MouseButtons.Left)) {
+            if (!NativeInput.IsLeftMouseButtonDown()) {
                 heldHitObject = null;
-                heldHitObjects = new HitObject[0];
+                heldHitObjects = Array.Empty<HitObject>();
                 return;
             }
 
@@ -445,7 +457,7 @@ namespace Mapping_Tools.Viewmodels {
 
             if (reader == null) {
                 heldHitObject = null;
-                heldHitObjects = new HitObject[0];
+                heldHitObjects = Array.Empty<HitObject>();
                 return;
             }
 
@@ -453,7 +465,7 @@ namespace Mapping_Tools.Viewmodels {
 
             if (selectedHitObjects.Length == 0) {
                 heldHitObject = null;
-                heldHitObjects = new HitObject[0];
+                heldHitObjects = Array.Empty<HitObject>();
                 return;
             }
 
@@ -475,36 +487,31 @@ namespace Mapping_Tools.Viewmodels {
                 heldHitObjects = selectedHitObjects;
             } else {
                 heldHitObject = null;
-                heldHitObjects = new HitObject[0];
+                heldHitObjects = Array.Empty<HitObject>();
             }
         }
-      
-        private void UpdateRelevantObjects()
-        {
+
+        private void UpdateRelevantObjects() {
             var hitObjects = GetHitObjects(Preferences.SelectedHitObjectMode);
-            
+
             var comparer = new HitObjectComparer(true);
             var rootLayer = LayerCollection.GetRootLayer();
             var existingHitObjects = LayerCollection.GetRootRelevantHitObjects();
             var added = hitObjects.Where(o => !existingHitObjects.Select(x => x.HitObject).Contains(o, comparer)).ToArray();
             var removed = existingHitObjects.Where(o => !hitObjects.Contains(o.HitObject, comparer)).ToArray();
 
-            // Dispose of all the removed hit objects
             foreach (var relevantHitObject in removed) {
                 relevantHitObject.Dispose();
             }
-            // Add new hit objects to root layer
+
             rootLayer.Add(added.Select(o => new RelevantHitObject(o)));
 
-            if (added.Length == 0 && removed.Length == 0)
-            {
-                // Root objects didn't change. Return to avoid redundant updates
+            if (added.Length == 0 && removed.Length == 0) {
                 return;
             }
 
-            overlay?.OverlayWindow.InvalidateVisual();
+            overlay?.InvalidateOverlay();
         }
-
 
         [Flags]
         private enum DrawableFetchPriority {
@@ -513,15 +520,11 @@ namespace Mapping_Tools.Viewmodels {
             Inheritable = 4,
         }
 
-
         private IRelevantDrawable GetNearestDrawable(Vector2 cursorPos, DrawableFetchPriority specialPriority = 0, HitObject[] heldHitObjects = null, double range = double.PositiveInfinity) {
-            // Get all the relevant drawables
             var drawables = LayerCollection.GetAllRelevantDrawables();
 
-            // Hit object comparer for finding a parent held hit object
-            var comparer = new HitObjectComparer(checkPosition:false);
+            var comparer = new HitObjectComparer(checkPosition: false);
 
-            // Get the relevant object nearest to the cursor
             IRelevantDrawable nearest = null;
             var smallestDistance = double.PositiveInfinity;
             foreach (var o in drawables) {
@@ -531,23 +534,18 @@ namespace Mapping_Tools.Viewmodels {
                     continue;
                 }
 
-                // Prioritize relevant points
-                dist -= RelevancyBias * MathHelper.Clamp(o.Relevancy, 0 ,1);
+                dist -= RelevancyBias * MathHelper.Clamp(o.Relevancy, 0, 1);
 
                 if (o is RelevantPoint) {
-                    // Prioritize points to be able to snap to intersections
                     dist -= PointsBias;
                 }
 
                 if (specialPriority.HasFlag(DrawableFetchPriority.Selected) && o.IsSelected ||
                     specialPriority.HasFlag(DrawableFetchPriority.Locked) && o.IsLocked ||
                     specialPriority.HasFlag(DrawableFetchPriority.Inheritable) && o.IsInheritable) {
-                    // Prioritize selected and locked to be able to unselect them easily
                     dist -= SpecialBias;
                 }
 
-                // Exclude any drawables which are the direct child of the held hit objects
-                // Checks if any and all parents of the drawable are one of the held hit objects.
                 if (heldHitObjects != null && o.ParentObjects.Count > 0 && o.ParentObjects.All(p =>
                         p is RelevantHitObject rho && heldHitObjects.Any(hho => comparer.Equals(rho.HitObject, hho)))) {
                     continue;
@@ -562,94 +560,70 @@ namespace Mapping_Tools.Viewmodels {
         }
 
         private Vector2 GetCursorPosition() {
-            // System.Windows.Forms.Cursor.Position = new Point();
-            var cursorPoint = System.Windows.Forms.Cursor.Position;
-            // CONVERT THIS CURSOR POSITION TO EDITOR POSITION
-            var cursorPos = coordinateConverter.ScreenToEditorCoordinate(new Vector2(cursorPoint.X, cursorPoint.Y));
+            if (!NativeInput.TryGetCursorPosition(out var cursorPoint)) {
+                return Vector2.Zero;
+            }
 
-            return cursorPos;
+            return coordinateConverter.ScreenToEditorCoordinate(cursorPoint);
         }
 
         private static bool IsHotkeyDown(Hotkey hotkey) {
-            if (hotkey == null)
-                return false;
-            if (!Keyboard.IsKeyDown(hotkey.Key.ToWpfKey()))
-                return false;
-            if (hotkey.Modifiers.HasFlag(ModifierKeys.Alt) != (Keyboard.IsKeyDown(Key.LeftAlt) || Keyboard.IsKeyDown(Key.RightAlt)))
-                return false;
-            if (hotkey.Modifiers.HasFlag(ModifierKeys.Control) != (Keyboard.IsKeyDown(Key.LeftCtrl) || Keyboard.IsKeyDown(Key.RightCtrl)))
-                return false;
-            if (hotkey.Modifiers.HasFlag(ModifierKeys.Shift) != (Keyboard.IsKeyDown(Key.LeftShift) || Keyboard.IsKeyDown(Key.RightShift)))
-                return false;
-            return hotkey.Modifiers.HasFlag(ModifierKeys.Windows) == (Keyboard.IsKeyDown(Key.LWin) || Keyboard.IsKeyDown(Key.RWin));
+            return NativeInput.IsHotkeyDown(hotkey);
         }
+
         #endregion
 
         #region hotkey loop ticks
+
         private void AutoSnapTimerTick(object sender, EventArgs e) {
-            // Check timer stop
             if (!IsHotkeyDown(Preferences.SnapHotkey)) {
                 if (HotkeyUpRedrawsOverlay)
-                    overlay?.OverlayWindow.InvalidateVisual();
+                    overlay?.InvalidateOverlay();
                 autoSnapTimer.Stop();
                 return;
             }
-            
-            // Get nearest drawable
-            var cursorPos = GetCursorPosition();
-            // Get the offset if a hit object is being held so the center of that object gets snapped
-            var nearest = GetNearestDrawable(cursorPos + heldHitObjectMouseOffset, heldHitObjects:heldHitObjects);
 
-            // Update overlay if the last snapped changed and parentview is on
+            var cursorPos = GetCursorPosition();
+            var nearest = GetNearestDrawable(cursorPos + heldHitObjectMouseOffset, heldHitObjects: heldHitObjects);
+
             if (nearest != lastSnappedRelevantObject && SnapChangeRedrawsOverlay) {
-                // Set the last snapped relevant object
                 lastSnappedRelevantObject = nearest;
-                // Update overlay
-                overlay?.OverlayWindow.InvalidateVisual();
+                overlay?.InvalidateOverlay();
             }
 
-            // CONVERT THIS TO CURSOR POSITION
             if (nearest == null) return;
 
             var nearestPoint = coordinateConverter.EditorToScreenCoordinate(
                 nearest.NearestPoint(cursorPos + heldHitObjectMouseOffset) - heldHitObjectMouseOffset);
-            System.Windows.Forms.Cursor.Position = new System.Drawing.Point((int) Math.Round(nearestPoint.X), (int) Math.Round(nearestPoint.Y));
+            NativeInput.TrySetCursorPosition(nearestPoint);
         }
 
         private void SelectTimerTick(object sender, EventArgs e) {
-            // Check timer stop
             if (!IsHotkeyDown(Preferences.SelectHotkey)) {
                 selectTimer.Stop();
                 lastSelectedRelevantDrawables.Clear();
                 return;
             }
 
-            // Get nearest drawable
             var cursorPos = GetCursorPosition();
             var nearest = GetNearestDrawable(cursorPos, DrawableFetchPriority.Selected, range: SelectionRange);
 
             if (nearest == null) return;
 
-            // Check if this drawable was already handled with this keypress
             if (lastSelectedRelevantDrawables.Contains(nearest)) return;
 
-            // Get the selecting mode
             if (lastSelectedRelevantDrawables.Count == 0) {
                 selectedToggle = !nearest.IsSelected;
             }
 
-            // Set the selected variable of the nearest drawable
             nearest.IsSelected = selectedToggle;
 
-            // Add nearest drawable to the list so it doesnt get toggled later
             lastSelectedRelevantDrawables.Add(nearest);
 
-            // Redraw overlay
-            overlay?.OverlayWindow.InvalidateVisual();
+            overlay?.InvalidateOverlay();
         }
 
         private void LockTimerTick(object sender, EventArgs e) {
-            // Check timer stop
             if (!IsHotkeyDown(Preferences.LockHotkey)) {
                 lockTimer.Stop();
                 lastLockedRelevantDrawables.Clear();
@@ -657,21 +631,17 @@ namespace Mapping_Tools.Viewmodels {
                 return;
             }
 
-            // Get nearest drawable
             var cursorPos = GetCursorPosition();
             var nearest = GetNearestDrawable(cursorPos, DrawableFetchPriority.Locked, range: SelectionRange);
 
             if (nearest == null) return;
 
-            // Check if this drawable was already handled with this keypress
             if (lastLockedRelevantDrawables.Contains(nearest)) return;
 
-            // Get the locking mode
             if (lastLockedRelevantDrawables.Count == 0) {
                 lockedToggle = !nearest.IsLocked;
             }
 
-            // Set the locked variable of the nearest drawable
             if (lockedToggle) {
                 if (!nearest.IsLocked) {
                     LayerCollection.GetRootLayer().Add(nearest.GetLockedRelevantObject());
@@ -683,53 +653,60 @@ namespace Mapping_Tools.Viewmodels {
                 }
             }
 
-            // Add nearest drawable to the list so it doesnt get toggled later
             lastLockedRelevantDrawables.Add(nearest);
 
-            // Redraw overlay
-            overlay?.OverlayWindow.InvalidateVisual();
+            overlay?.InvalidateOverlay();
         }
 
         private void InheritTimerTick(object sender, EventArgs e) {
-            // Check timer stop
             if (!IsHotkeyDown(Preferences.InheritHotkey)) {
                 inheritTimer.Stop();
                 lastInheritRelevantDrawables.Clear();
                 return;
             }
 
-            // Get nearest drawable
             var cursorPos = GetCursorPosition();
             var nearest = GetNearestDrawable(cursorPos, range: SelectionRange);
 
             if (nearest == null) return;
 
-            // Check if this drawable was already handled with this keypress
             if (lastInheritRelevantDrawables.Contains(nearest)) return;
 
-            // Get the inherit mode
             if (lastInheritRelevantDrawables.Count == 0) {
                 inheritableToggle = !nearest.IsInheritable;
             }
 
-            // Set the inheritable variable of the nearest drawable
             nearest.IsInheritable = inheritableToggle;
 
-            // Add nearest drawable to the list so it doesnt get toggled later
             lastInheritRelevantDrawables.Add(nearest);
 
-            // Redraw overlay
-            overlay?.OverlayWindow.InvalidateVisual();
+            overlay?.InvalidateOverlay();
         }
-        
+
         #endregion
 
         #region change listeners
 
         private void ProjectOnPropertyChanged(object sender, PropertyChangedEventArgs e) {
             if (e.PropertyName != "CurrentPreferences") return;
-            
+
+            SubscribeToPreferences();
             UpdateEverything();
+        }
+
+        private void SubscribeToPreferences() {
+            if (ReferenceEquals(subscribedPreferences, Preferences))
+                return;
+
+            if (subscribedPreferences != null) {
+                subscribedPreferences.PropertyChanged -= PreferencesOnPropertyChanged;
+            }
+
+            subscribedPreferences = Preferences;
+
+            if (subscribedPreferences != null) {
+                subscribedPreferences.PropertyChanged += PreferencesOnPropertyChanged;
+            }
         }
 
         private void PreferencesOnPropertyChanged(object sender, PropertyChangedEventArgs e) {
@@ -753,11 +730,11 @@ namespace Mapping_Tools.Viewmodels {
                     overlay?.SetBorder(Preferences.DebugEnabled);
                     break;
                 case "VisiblePlayfieldBoundary":
-                    overlay?.OverlayWindow.InvalidateVisual();
+                    overlay?.InvalidateOverlay();
                     break;
                 case "InceptionLevel":
                     LayerCollection.SetInceptionLevel(Preferences.InceptionLevel);
-                    overlay?.OverlayWindow.InvalidateVisual();
+                    overlay?.InvalidateOverlay();
                     break;
             }
         }
@@ -769,18 +746,15 @@ namespace Mapping_Tools.Viewmodels {
         }
 
         private void OnGeneratorSettingsPropertyChanged(object sender, PropertyChangedEventArgs e) {
-            var settings = (GeneratorSettings) sender;
+            var settings = (GeneratorSettings)sender;
             var generator = settings.Generator;
 
             switch (e.PropertyName) {
                 case "IsActive":
                     if (state == State.Active) {
-                        // Reload relevant objects when a generator gets enabled/disabled
                         if (settings.IsActive) {
-                            // Generate new objects for all layers
                             LayerCollection.GetRootLayer().GenerateNewObjects(true);
                         } else {
-                            // Delete all relevant objects generated by this generator
                             foreach (var objectLayerObject in LayerCollection.ObjectLayers.SelectMany(objectLayer => objectLayer.Objects.Values)) {
                                 for (var i = 0; i < objectLayerObject.Count; i++) {
                                     if (objectLayerObject[i].Generator != generator) continue;
@@ -790,14 +764,12 @@ namespace Mapping_Tools.Viewmodels {
                             }
                         }
 
-                        // Redraw the overlay
-                        overlay?.OverlayWindow.InvalidateVisual();
+                        overlay?.InvalidateOverlay();
                     }
 
                     break;
                 default:
                     if (state == State.Active) {
-                        // Delete all relevant objects generated by this generator
                         foreach (var objectLayerObject in LayerCollection.ObjectLayers.SelectMany(objectLayer => objectLayer.Objects.Values)) {
                             for (var i = 0; i < objectLayerObject.Count; i++) {
                                 if (objectLayerObject[i].Generator != generator) continue;
@@ -806,16 +778,13 @@ namespace Mapping_Tools.Viewmodels {
                             }
                         }
 
-                        // Generate new objects for all layers
                         LayerCollection.GetRootLayer().GenerateNewObjects(true);
 
-                        // Redraw the overlay
-                        overlay?.OverlayWindow.InvalidateVisual();
+                        overlay?.InvalidateOverlay();
                     }
 
                     break;
             }
-            
         }
 
         #endregion
@@ -826,51 +795,59 @@ namespace Mapping_Tools.Viewmodels {
             try {
                 configWatcher.Path = Path.GetDirectoryName(path);
                 configWatcher.Filter = Path.GetFileName(path);
+            } catch (Exception ex) {
+                Console.WriteLine(@"Can't set ConfigWatcher Path/Filter: " + ex.Message);
             }
-            catch (Exception ex) { Console.WriteLine(@"Can't set ConfigWatcher Path/Filter: " + ex.Message); }
         }
 
         private void OnChangedConfigWatcher(object sender, FileSystemEventArgs e) {
-            coordinateConverter.ReadConfig();
+            Dispatcher.UIThread.Post(() => coordinateConverter.ReadConfig());
         }
 
         #endregion
 
         #region UI helpers
-        
-        private bool UserFilter(object item) {
+
+        private bool UserFilter(RelevantObjectsGenerator generator) {
             if (string.IsNullOrEmpty(Filter))
                 return true;
-            return ((RelevantObjectsGenerator)item).Name.IndexOf(Filter, StringComparison.OrdinalIgnoreCase) >= 0;
+            return generator.Name.IndexOf(Filter, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         private void SetFilter(string value) {
-            filter = value;
-            CollectionViewSource.GetDefaultView(Generators).Refresh();
+            Set(ref filter, value ?? "", nameof(Filter));
+            UpdateGeneratorGroups();
         }
-        
+
+        private void UpdateGeneratorGroups() {
+            foreach (var group in GeneratorGroups) {
+                group.SetGenerators(Generators.Where(o => o.GeneratorType == group.GeneratorType && UserFilter(o)));
+            }
+        }
 
         #endregion
-        
+
         #region command makers
 
         private void InitializeCommands() {
-            GeneratorSettingsCommand = new CommandImplementation(o => {
-                if (!(o is RelevantObjectsGenerator generator)) return;
+            GeneratorSettingsCommand = new CommandImplementation(async o => {
+                if (o is not RelevantObjectsGenerator generator) return;
                 try {
                     var settingsWindow = new GeneratorSettingsWindow(generator.Settings);
-                    settingsWindow.ShowDialog();
-                } catch (Exception ex) { ex.Show(); }
+                    await settingsWindow.ShowDialog(MainWindow.AppWindow);
+                } catch (Exception ex) {
+                    ex.Show();
+                }
             });
             SelectedToggleCommand = new CommandImplementation(_ => {
                 var virtualObjects = LayerCollection.GetAllRelevantDrawables();
-                if (Keyboard.IsKeyDown(Key.LeftShift) || Keyboard.IsKeyDown(Key.RightShift)) {
+                if (IsShiftDown()) {
                     foreach (var relevantObject in virtualObjects) {
                         relevantObject.AutoPropagate = false;
                         relevantObject.IsSelected = true;
                         relevantObject.AutoPropagate = true;
                     }
-                } else if (Keyboard.IsKeyDown(Key.LeftCtrl) || Keyboard.IsKeyDown(Key.RightCtrl)) {
+                } else if (IsControlDown()) {
                     foreach (var relevantObject in virtualObjects) {
                         relevantObject.AutoPropagate = false;
                         relevantObject.IsSelected = false;
@@ -884,15 +861,15 @@ namespace Mapping_Tools.Viewmodels {
                     }
                 }
                 LayerCollection.GetRootLayer().GenerateNewObjects(true);
-                overlay?.OverlayWindow.InvalidateVisual();
+                overlay?.InvalidateOverlay();
             });
             LockedToggleCommand = new CommandImplementation(_ => {
                 var virtualObjects = LayerCollection.GetAllRelevantDrawables();
                 var lockedObjectsToDispose = new List<IRelevantObject>();
                 var lockedObjectsToAdd = new List<IRelevantObject>();
-                if (Keyboard.IsKeyDown(Key.LeftShift) || Keyboard.IsKeyDown(Key.RightShift)) {
+                if (IsShiftDown()) {
                     lockedObjectsToAdd.AddRange(from relevantObject in virtualObjects where !relevantObject.IsLocked select relevantObject.GetLockedRelevantObject());
-                } else if (Keyboard.IsKeyDown(Key.LeftCtrl) || Keyboard.IsKeyDown(Key.RightCtrl)) {
+                } else if (IsControlDown()) {
                     lockedObjectsToDispose.AddRange(virtualObjects.Where(relevantObject => relevantObject.IsLocked));
                 } else {
                     foreach (var relevantObject in virtualObjects) {
@@ -909,17 +886,17 @@ namespace Mapping_Tools.Viewmodels {
                     relevantObject.Dispose();
                 }
                 LayerCollection.GetRootLayer().GenerateNewObjects(true);
-                overlay?.OverlayWindow.InvalidateVisual();
+                overlay?.InvalidateOverlay();
             });
             InheritableToggleCommand = new CommandImplementation(_ => {
                 var virtualObjects = LayerCollection.GetAllRelevantDrawables();
-                if (Keyboard.IsKeyDown(Key.LeftShift) || Keyboard.IsKeyDown(Key.RightShift)) {
+                if (IsShiftDown()) {
                     foreach (var relevantObject in virtualObjects) {
                         relevantObject.AutoPropagate = false;
                         relevantObject.IsInheritable = true;
                         relevantObject.AutoPropagate = true;
                     }
-                } else if (Keyboard.IsKeyDown(Key.LeftCtrl) || Keyboard.IsKeyDown(Key.RightCtrl)) {
+                } else if (IsControlDown()) {
                     foreach (var relevantObject in virtualObjects) {
                         relevantObject.AutoPropagate = false;
                         relevantObject.IsInheritable = false;
@@ -933,8 +910,16 @@ namespace Mapping_Tools.Viewmodels {
                     }
                 }
                 LayerCollection.GetRootLayer().GenerateNewObjects(true);
-                overlay?.OverlayWindow.InvalidateVisual();
+                overlay?.InvalidateOverlay();
             });
+        }
+
+        private static bool IsShiftDown() {
+            return NativeInput.IsKeyDown(Keys.LeftShift) || NativeInput.IsKeyDown(Keys.RightShift);
+        }
+
+        private static bool IsControlDown() {
+            return NativeInput.IsKeyDown(Keys.LeftCtrl) || NativeInput.IsKeyDown(Keys.RightCtrl);
         }
 
         #endregion
@@ -950,23 +935,22 @@ namespace Mapping_Tools.Viewmodels {
             LayerCollection.SetInceptionLevel(Preferences.InceptionLevel);
             if (overlay != null) {
                 overlay.SetBorder(Preferences.DebugEnabled);
-                overlay.OverlayWindow.InvalidateVisual();
+                overlay.InvalidateOverlay();
             }
         }
 
-        public void SetProject(SnappingToolsProject project) {
-            // Dispose old project
+        public void SetProject(SnappingToolsProject newProject) {
             Project?.Dispose();
 
-            // Load in new project
-            LoadNewProject(project);
+            LoadNewProject(newProject);
         }
 
-        private void LoadNewProject(SnappingToolsProject project) {
-            Project = project;
+        private void LoadNewProject(SnappingToolsProject newProject) {
+            Project = newProject;
             Project.SetGenerators(Generators);
             Project.Activate();
             Project.PropertyChanged += ProjectOnPropertyChanged;
+            SubscribeToPreferences();
             UpdateEverything();
         }
 
@@ -981,7 +965,7 @@ namespace Mapping_Tools.Viewmodels {
         public void SetLockedObjects(RelevantObjectCollection objects) {
             LayerCollection.GetRootLayer().Objects.MergeWith(objects);
 
-            overlay?.OverlayWindow.InvalidateVisual();
+            overlay?.InvalidateOverlay();
         }
 
         #endregion
@@ -990,11 +974,14 @@ namespace Mapping_Tools.Viewmodels {
 
         public void Dispose() {
             updateTimer.Stop();
-            overlay?.Dispose();
-            overlay = null;
+            autoSnapTimer.Stop();
+            selectTimer.Stop();
+            lockTimer.Stop();
+            inheritTimer.Stop();
+            DisposeOverlay();
             configWatcher?.Dispose();
-            processSharp?.Dispose();
-            osuWindow?.Dispose();
+            windowTracker?.Dispose();
+            windowTracker = null;
         }
 
         public void Activate() {
@@ -1003,7 +990,7 @@ namespace Mapping_Tools.Viewmodels {
             try {
                 configWatcher.EnableRaisingEvents = true;
             } catch (Exception ex) {
-                MessageBox.Show("Can not enable filesystem watcher. osu! config path is probably incorrect. Please set the correct path in the Preferences or your overlay might have the wrong position.", "Warning");
+                CoreMessages.ShowWarning("Can not enable filesystem watcher. osu! config path is probably incorrect. Please set the correct path in the Preferences or your overlay might have the wrong position.", "Warning");
                 ex.Show();
             }
 
@@ -1020,16 +1007,16 @@ namespace Mapping_Tools.Viewmodels {
             try {
                 configWatcher.EnableRaisingEvents = false;
             } catch (Exception ex) {
-                MessageBox.Show("Can not enable filesystem watcher. osu! config path is probably incorrect. Please set the correct path in the Preferences or your overlay might have the wrong position.", "Warning");
+                CoreMessages.ShowWarning("Can not enable filesystem watcher. osu! config path is probably incorrect. Please set the correct path in the Preferences or your overlay might have the wrong position.", "Warning");
                 ex.Show();
             }
 
             state = State.Disabled;
-            overlay?.Dispose();
-            overlay = null;
+            DisposeOverlay();
 
             Project?.Deactivate();
         }
+
         #endregion
     }
 }

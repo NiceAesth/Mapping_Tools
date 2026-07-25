@@ -1,14 +1,13 @@
-﻿using System;
-using System.Windows;
+using System.Collections.Generic;
+using System.Linq;
+using Avalonia.Controls;
+using Avalonia.Interactivity;
 using Mapping_Tools.Classes;
 using Mapping_Tools.Classes.Tools.SnappingTools.Serialization;
 using Mapping_Tools.Components.Domain;
 
 namespace Mapping_Tools.Views.SnappingTools {
-    /// <summary>
-    /// Interaction logic for SnappingToolsProjectWindow.xaml
-    /// </summary>
-    public partial class SnappingToolsProjectWindow {
+    public partial class SnappingToolsProjectWindow : Window {
         public SnappingToolsProject Project { get; set; }
 
         public CommandImplementation AddCommand { get; }
@@ -16,6 +15,8 @@ namespace Mapping_Tools.Views.SnappingTools {
         public CommandImplementation DuplicateCommand { get; }
         public CommandImplementation SaveSlotSaveCommand { get; }
         public CommandImplementation SaveSlotLoadCommand { get; }
+
+        public SnappingToolsProjectWindow() : this(new SnappingToolsProject()) { }
 
         public SnappingToolsProjectWindow(SnappingToolsProject project) {
             InitializeComponent();
@@ -25,35 +26,32 @@ namespace Mapping_Tools.Views.SnappingTools {
             SaveSlotSaveCommand = new CommandImplementation(o => (o as SnappingToolsSaveSlot)?.Save());
             SaveSlotLoadCommand = new CommandImplementation(o => (o as SnappingToolsSaveSlot)?.Load());
             AddCommand = new CommandImplementation(_ => {
-                var newSave = new SnappingToolsSaveSlot {Name = $"Save {Project.SaveSlots.Count + 1}"};
+                var newSave = new SnappingToolsSaveSlot { Name = $"Save {Project.SaveSlots.Count + 1}" };
                 Project.SaveToSlot(newSave, false);
                 newSave.Activate();
                 Project.SaveSlots.Add(newSave);
             });
             RemoveCommand = new CommandImplementation(_ => {
-                if (SaveSlotsGrid.SelectedItems.Count == 0 && Project.SaveSlots.Count > 0) {
+                var selected = GetSelectedSaveSlots();
+
+                if (selected.Count == 0 && Project.SaveSlots.Count > 0) {
                     Project.SaveSlots.RemoveAt(Project.SaveSlots.Count - 1);
                     return;
                 }
 
-                Project.SaveSlots.RemoveAll(o => SaveSlotsGrid.SelectedItems.Contains(o));
+                Project.SaveSlots.RemoveAll(o => selected.Contains(o));
             });
             DuplicateCommand = new CommandImplementation(_ => {
-                var itemsToDupe = new SnappingToolsSaveSlot[SaveSlotsGrid.SelectedItems.Count];
-                var i = 0;
-                foreach (var listSelectedItem in SaveSlotsGrid.SelectedItems) {
-                    itemsToDupe[i++] = (SnappingToolsSaveSlot) listSelectedItem;
-                }
-                foreach (var listSelectedItem in itemsToDupe) {
-                    var clone = (SnappingToolsSaveSlot) listSelectedItem.Clone();
+                foreach (var listSelectedItem in GetSelectedSaveSlots()) {
+                    var clone = (SnappingToolsSaveSlot)listSelectedItem.Clone();
                     clone.Name += " - Copy";
-                    Project.SaveSlots.Insert(SaveSlotsGrid.Items.IndexOf(listSelectedItem) + 1, clone);
+                    Project.SaveSlots.Insert(Project.SaveSlots.IndexOf(listSelectedItem) + 1, clone);
                 }
             });
         }
 
-        private void CloseButton_Click(object sender, RoutedEventArgs e) {
-            Close();
+        private List<SnappingToolsSaveSlot> GetSelectedSaveSlots() {
+            return SaveSlotsGrid.SelectedItems?.OfType<SnappingToolsSaveSlot>().ToList() ?? new List<SnappingToolsSaveSlot>();
         }
 
         private void DebugButton_OnClick(object sender, RoutedEventArgs e) {
