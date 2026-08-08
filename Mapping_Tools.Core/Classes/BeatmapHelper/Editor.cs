@@ -80,7 +80,11 @@ namespace Mapping_Tools.Classes.BeatmapHelper {
                 File.Create(path).Dispose();
             }
 
-            File.WriteAllLines(path, lines);
+            using var writer = new StreamWriter(path, false) { NewLine = "\r\n" };
+
+            foreach (var line in lines) {
+                writer.WriteLine(line);
+            }
         }
 
         /// <summary>

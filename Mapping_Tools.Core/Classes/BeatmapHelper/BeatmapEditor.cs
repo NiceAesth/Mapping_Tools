@@ -55,7 +55,11 @@ namespace Mapping_Tools.Classes.BeatmapHelper {
             {
                 File.Create(tempPath).Dispose();
             }
-            File.WriteAllLines(tempPath, lines);
+            using (var writer = new StreamWriter(tempPath, false) { NewLine = "\r\n" }) {
+                foreach (var line in lines) {
+                    writer.WriteLine(line);
+                }
+            }
 
             EditorReaderStuff.DontCoolSaveWhenMd5EqualsThisString = EditorReaderStuff.GetMd5FromPath(tempPath);
         }
