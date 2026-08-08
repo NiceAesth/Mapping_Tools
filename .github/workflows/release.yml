@@ -17,15 +17,19 @@ jobs:
           - os: windows-latest
             rid: win-x64
             vpk_platform: win
+            icon: Mapping_Tools.Avalonia/Assets/mt_icon.ico
           - os: ubuntu-latest
             rid: linux-x64
             vpk_platform: linux
+            icon: Mapping_Tools.Avalonia/Assets/mt_logo_256.png
           - os: macos-latest
             rid: osx-arm64
             vpk_platform: osx
+            icon: Mapping_Tools.Avalonia/Assets/mt_icon.icns
           - os: macos-13
             rid: osx-x64
             vpk_platform: osx
+            icon: Mapping_Tools.Avalonia/Assets/mt_icon.icns
 
     runs-on: ${{ matrix.os }}
 
@@ -88,7 +92,8 @@ jobs:
             -o "releases/${{ matrix.rid }}" \
             -p "publish/${{ matrix.rid }}" \
             -e "Mapping_Tools.Avalonia${{ matrix.vpk_platform == 'win' && '.exe' || '' }}" \
-            -c "${{ matrix.rid }}"
+            -c "${{ matrix.rid }}" \
+            --icon "${{ matrix.icon }}"
 
       - name: Upload to GitHub Release
         uses: softprops/action-gh-release@v2
